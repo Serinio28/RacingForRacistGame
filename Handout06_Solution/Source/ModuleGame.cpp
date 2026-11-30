@@ -302,6 +302,8 @@ public:
 		DrawTexturePro(Coche_Rojo, source, dest, origin, body->GetRotation() * RAD2DEG, RED);
 
 		b2Vec2 direction = { cosf(body->GetRotation()), sinf(body->GetRotation()) };
+		//b2Vec2 L = { sinf(body->GetRotation()), -cosf(body->GetRotation()) };
+		//b2Vec2 R = { -sinf(body->GetRotation()), cosf(body->GetRotation()) };
 
 		body->body->ApplyForceToCenter(speed * direction, true);
 		body->body->SetAngularDamping(10);
@@ -316,8 +318,17 @@ public:
 			body->body->SetLinearDamping(2);
 		}
 		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(20);
-		if (IsKeyDown(KEY_D)) body->body->ApplyAngularImpulse(0.03, true);
-		if (IsKeyDown(KEY_A)) body->body->ApplyAngularImpulse(-0.03, true);
+		if (IsKeyDown(KEY_D)) {
+			body->body->ApplyAngularImpulse(0.01, true);
+			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(0.02, true);
+		}
+		if (IsKeyDown(KEY_A)) {
+			body->body->ApplyAngularImpulse(-0.01, true);
+			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(-0.02, true);
+		}
+		//if (IsKeyDown(KEY_D)) body->body->ApplyForce(0.1*R, {15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
+		//if (IsKeyDown(KEY_A)) body->body->ApplyForce(0.1*L, { 15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
+		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
 	}
 
 public:
