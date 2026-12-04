@@ -223,6 +223,7 @@ public:
 	static constexpr float push_force = 0.0f; // N, to the right
 	float speed = 0;
 	float maxspeed = 10;
+	int nstincautomatic = 1;
 
 	// Seconds before the ball is destroyed
 	static constexpr double lifetime = 10.0;
@@ -307,13 +308,18 @@ public:
 
 		body->body->ApplyForceToCenter(speed * direction, true);
 		body->body->SetAngularDamping(10);
-		
+		if (IsKeyPressed(KEY_E)&&nstincautomatic<3) nstincautomatic+=1;
+		if (IsKeyPressed(KEY_Q)&&nstincautomatic>0) nstincautomatic-=1;
 		if (IsKeyDown(KEY_W)) {
 			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(3);
 			else body->body->SetLinearDamping(1);
-			(speed < maxspeed/3) ? speed+=0.1 : (speed < maxspeed) ? speed+=0.5 : speed +=0.01;
+			if (nstincautomatic == 1) (speed < maxspeed / 5) ? speed += 0.1 : (speed < maxspeed/3) ? speed += 0.5 : speed += 0;
+			else if (nstincautomatic == 2) (speed < maxspeed / 4) ? speed += 0.1 : (speed < 2*maxspeed/3) ? speed += 0.2 : speed += 0;
+			else if (nstincautomatic == 3) (speed < maxspeed / 3) ? speed += 0.1 : (speed < maxspeed) ? speed += 0.3 : speed += 0.01;
+			else if (nstincautomatic == 0) (speed > -maxspeed / 3) ? speed -= 0.1 : (speed > -maxspeed/3) ? speed -= 0.5 : speed -= 0;
 		}
-		else if (speed>0) speed-=0.5;
+		else if (speed > 0) speed -= 0.5;
+		else if (speed < 0/*&&nstincautomatic!=0*/) speed = 0;
 		else {
 			body->body->SetLinearDamping(2);
 		}
