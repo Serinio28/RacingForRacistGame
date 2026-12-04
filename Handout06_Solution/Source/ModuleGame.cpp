@@ -319,7 +319,7 @@ public:
 			else if (nstincautomatic == 0) (speed > -maxspeed / 3) ? speed -= 0.1 : (speed > -maxspeed/3) ? speed -= 0.5 : speed -= 0;
 		}
 		else if (speed > 0) speed -= 0.5;
-		else if (speed < 0/*&&nstincautomatic!=0*/) speed = 0;
+		else if (speed < 0) speed = 0;
 		else {
 			body->body->SetLinearDamping(2);
 		}
