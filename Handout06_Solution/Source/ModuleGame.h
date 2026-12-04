@@ -13,6 +13,7 @@
 class PhysBody;
 class PhysicEntity;
 class Ball;
+class Coche;
 
 
 class ModuleGame : public Module
@@ -44,6 +45,9 @@ public:
 	Texture2D rick;
 	Texture2D Coche_Rojo;
 	Texture2D carretera;
+
+	Coche* coche = nullptr;
+	Camera2D camera = { 0 };
 
 	uint32 bonus_fx;
 

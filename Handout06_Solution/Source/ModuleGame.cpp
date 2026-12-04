@@ -227,7 +227,7 @@ public:
 
 	// Seconds before the ball is destroyed
 	static constexpr double lifetime = 10.0;
-	
+
 	// TODO 1: Initial velocity, in m/s
 	// TODO 7: Send the collision filter of its colour
 	Coche(ModulePhysics* physics, int _x, int _y, Texture2D _texture, b2Vec2 velocity = b2Vec2_zero)
@@ -308,15 +308,15 @@ public:
 
 		body->body->ApplyForceToCenter(speed * direction, true);
 		body->body->SetAngularDamping(10);
-		if (IsKeyPressed(KEY_E)&&nstincautomatic<3) nstincautomatic+=1;
-		if (IsKeyPressed(KEY_Q)&&nstincautomatic>0) nstincautomatic-=1;
+		if (IsKeyPressed(KEY_E) && nstincautomatic < 3) nstincautomatic += 1;
+		if (IsKeyPressed(KEY_Q) && nstincautomatic > 0) nstincautomatic -= 1;
 		if (IsKeyDown(KEY_W)) {
 			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(3);
 			else body->body->SetLinearDamping(1);
-			if (nstincautomatic == 1) (speed < maxspeed / 5) ? speed += 0.1 : (speed < maxspeed/3) ? speed += 0.5 : speed += 0;
-			else if (nstincautomatic == 2) (speed < maxspeed / 4) ? speed += 0.1 : (speed < 2*maxspeed/3) ? speed += 0.2 : speed += 0;
+			if (nstincautomatic == 1) (speed < maxspeed / 5) ? speed += 0.1 : (speed < maxspeed / 3) ? speed += 0.5 : speed += 0;
+			else if (nstincautomatic == 2) (speed < maxspeed / 4) ? speed += 0.1 : (speed < 2 * maxspeed / 3) ? speed += 0.2 : speed += 0;
 			else if (nstincautomatic == 3) (speed < maxspeed / 3) ? speed += 0.1 : (speed < maxspeed) ? speed += 0.3 : speed += 0.01;
-			else if (nstincautomatic == 0) (speed > -maxspeed / 3) ? speed -= 0.1 : (speed > -maxspeed/3) ? speed -= 0.5 : speed -= 0;
+			else if (nstincautomatic == 0) (speed > -maxspeed / 3) ? speed -= 0.1 : (speed > -maxspeed / 3) ? speed -= 0.5 : speed -= 0;
 		}
 		else if (speed > 0) speed -= 0.5;
 		else if (speed < 0) speed = 0;
@@ -419,7 +419,8 @@ ModuleGame::ModuleGame(Application* app, bool start_enabled) : Module(app, start
 }
 
 ModuleGame::~ModuleGame()
-{}
+{
+}
 
 // Load assets
 bool ModuleGame::Start()
@@ -438,10 +439,15 @@ bool ModuleGame::Start()
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 
 	spawn_timer.Start();
-	
-	entities.push_back(new Carretera(App->physics, SCREEN_WIDTH/3, SCREEN_HEIGHT/3, carretera));
-	entities.push_back(new Coche(App->physics, 100, 100, Coche_Rojo));
-	
+
+	entities.push_back(new Carretera(App->physics, SCREEN_WIDTH / 3, SCREEN_HEIGHT / 3, carretera));
+	coche = new Coche(App->physics, 100, 100, Coche_Rojo);
+	entities.push_back(coche);
+
+	camera.offset = { SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
+	camera.rotation = 0.0f;
+	camera.zoom = 1.0f;
+
 
 
 	return ret;
@@ -492,14 +498,24 @@ update_status ModuleGame::Update()
 
 	// Prepare for raycast ------------------------------------------------------
 
+	if (coche != nullptr)
+	{
+		int cx, cy;
+		coche->body->GetPosition(cx, cy);
+		camera.target = { (float)cx, (float)cy };
+	}
+
+	Vector2 mouse_world = GetScreenToWorld2D(GetMousePosition(), camera);
 	vec2i mouse;
-	mouse.x = GetMouseX();
-	mouse.y = GetMouseY();
+	mouse.x = (int)mouse_world.x;
+	mouse.y = (int)mouse_world.y;
 	int ray_hit = ray.DistanceTo(mouse);
 
 	vec2f normal(0.0f, 0.0f);
 
 	// All draw functions ------------------------------------------------------
+
+	BeginMode2D(camera);
 
 	for (Ball* ball : balls)
 	{
@@ -523,9 +539,6 @@ update_status ModuleGame::Update()
 		}
 	}
 
-	// Show both coefficients at the bottom of the screen
-	DrawText(TextFormat("Static (S): %.1f   Dynamic (D): %.1f", App->physics->static_friction, App->physics->dynamic_friction), 10, SCREEN_HEIGHT - 30, 20, BLACK);
-
 	// ray -----------------
 	if (ray_on == true)
 	{
@@ -540,6 +553,10 @@ update_status ModuleGame::Update()
 			DrawLine((int)(ray.x + destination.x), (int)(ray.y + destination.y), (int)(ray.x + destination.x + normal.x * 25.0f), (int)(ray.y + destination.y + normal.y * 25.0f), Color{ 100, 255, 100, 255 });
 		}
 	}
+
+	EndMode2D();
+
+	DrawText(TextFormat("Static (S): %.1f   Dynamic (D): %.1f", App->physics->static_friction, App->physics->dynamic_friction), 10, SCREEN_HEIGHT - 30, 20, BLACK);
 
 	return UPDATE_CONTINUE;
 }
@@ -618,6 +635,7 @@ void ModuleGame::DestroyAllEntities()
 		delete entity;
 	}
 	entities.clear();
+	coche = nullptr;
 
 	for (Ball* ball : balls)
 	{
