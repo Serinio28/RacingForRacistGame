@@ -302,6 +302,8 @@ public:
 		Vector2 origin = { (float)Coche_Rojo.width / 2.0f, (float)Coche_Rojo.height / 2.0f };
 		DrawTexturePro(Coche_Rojo, source, dest, origin, body->GetRotation() * RAD2DEG, RED);
 
+
+
 		b2Vec2 direction = { cosf(body->GetRotation()), sinf(body->GetRotation()) };
 		//b2Vec2 L = { sinf(body->GetRotation()), -cosf(body->GetRotation()) };
 		//b2Vec2 R = { -sinf(body->GetRotation()), cosf(body->GetRotation()) };
@@ -435,6 +437,7 @@ bool ModuleGame::Start()
 	rick = LoadTexture("Assets/rick_head.png");
 	Coche_Rojo = LoadTexture("Assets/coche_rojo.png");
 	carretera = LoadTexture("Assets/carretera.jpg");
+	fondo = LoadTexture("Assets/tarrassa.png");
 
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 
@@ -467,6 +470,7 @@ bool ModuleGame::CleanUp()
 	UnloadTexture(box);
 	UnloadTexture(rick);
 	UnloadTexture(carretera);
+	UnloadTexture(fondo);
 	UnloadTexture(Coche_Rojo);
 
 	return true;
@@ -516,6 +520,11 @@ update_status ModuleGame::Update()
 	// All draw functions ------------------------------------------------------
 
 	BeginMode2D(camera);
+
+	// Fondo: se dibuja primero, centrado y al triple del tamano de la pantalla
+	Rectangle origen = { 0.0f, 0.0f, (float)fondo.width, (float)fondo.height };
+	Rectangle destino = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * 3.0f, SCREEN_HEIGHT * 3.0f };
+	DrawTexturePro(fondo, origen, destino, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
 
 	for (Ball* ball : balls)
 	{

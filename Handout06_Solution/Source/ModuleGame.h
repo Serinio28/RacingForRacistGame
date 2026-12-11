@@ -45,6 +45,7 @@ public:
 	Texture2D rick;
 	Texture2D Coche_Rojo;
 	Texture2D carretera;
+	Texture2D fondo;
 
 	Coche* coche = nullptr;
 	Camera2D camera = { 0 };
