@@ -337,6 +337,7 @@ public:
 		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
 		DrawText(TextFormat("Speed: %.2f", speed), x-200, y-200, 20, WHITE);
 		DrawText(TextFormat("Max Speed: %.2f", maxspeed), x-200, y-250, 20, WHITE);
+		if (IsKeyPressed(KEY_F11)) ToggleFullscreen(),SetWindowPosition(0,0);
 	}
 
 public:
