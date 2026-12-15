@@ -231,7 +231,7 @@ public:
 	// TODO 1: Initial velocity, in m/s
 	// TODO 7: Send the collision filter of its colour
 	Coche(ModulePhysics* physics, int _x, int _y, Texture2D _texture, b2Vec2 velocity = b2Vec2_zero)
-		: PhysicEntity(physics->CreateRectangle(_x, _y, 16, 9))
+		: PhysicEntity(physics->CreateRectangle(_x, _y, 32, 18))
 		, Coche_Rojo(_texture)
 	{
 		body->body->SetLinearVelocity(velocity);
@@ -298,8 +298,8 @@ public:
 		int radius = Radius(mass);
 
 		Rectangle source = { 0.0f, 0.0f, (float)Coche_Rojo.width, (float)Coche_Rojo.height };
-		Rectangle dest = { (float)x, (float)y, (float)Coche_Rojo.width, (float)Coche_Rojo.height };
-		Vector2 origin = { (float)Coche_Rojo.width / 2.0f, (float)Coche_Rojo.height / 2.0f };
+		Rectangle dest = { (float)x, (float)y, 2 * (float)Coche_Rojo.width, 2 * (float)Coche_Rojo.height };
+		Vector2 origin = { 2*(float)Coche_Rojo.width / 2.0f, 2*(float)Coche_Rojo.height / 2.0f };
 		DrawTexturePro(Coche_Rojo, source, dest, origin, body->GetRotation() * RAD2DEG, RED);
 
 
@@ -313,7 +313,7 @@ public:
 		if (IsKeyPressed(KEY_E) && nstincautomatic < 3) nstincautomatic += 1;
 		if (IsKeyPressed(KEY_Q) && nstincautomatic > 0) nstincautomatic -= 1;
 		if (IsKeyDown(KEY_W)) {
-			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(3);
+			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(2);
 			else body->body->SetLinearDamping(1);
 			if (nstincautomatic == 1) (speed < maxspeed / 5) ? speed += 0.1 : (speed < maxspeed / 3) ? speed += 0.5 : speed += 0;
 			else if (nstincautomatic == 2) (speed < maxspeed / 4) ? speed += 0.1 : (speed < 2 * maxspeed / 3) ? speed += 0.2 : speed += 0;
@@ -323,16 +323,16 @@ public:
 		else if (speed > 0) speed -= 0.5;
 		else if (speed < 0) speed = 0;
 		else {
-			body->body->SetLinearDamping(2);
+			body->body->SetLinearDamping(1);
 		}
-		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(20);
+		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(4);
 		if (IsKeyDown(KEY_D)) {
-			body->body->ApplyAngularImpulse(0.01, true);
-			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(0.02, true);
+			body->body->ApplyAngularImpulse(0.04, true);
+			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(0.07, true);
 		}
 		if (IsKeyDown(KEY_A)) {
-			body->body->ApplyAngularImpulse(-0.01, true);
-			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(-0.02, true);
+			body->body->ApplyAngularImpulse(-0.04, true);
+			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(-0.07, true);
 		}
 		//if (IsKeyDown(KEY_D)) body->body->ApplyForce(0.1*R, {15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//if (IsKeyDown(KEY_A)) body->body->ApplyForce(0.1*L, { 15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
@@ -437,13 +437,12 @@ bool ModuleGame::Start()
 	rick = LoadTexture("Assets/rick_head.png");
 	Coche_Rojo = LoadTexture("Assets/coche_rojo.png");
 	carretera = LoadTexture("Assets/carretera.jpg");
-	fondo = LoadTexture("Assets/tarrassa.png");
+	fondo = LoadTexture("Assets/pista.png");
 
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 
 	spawn_timer.Start();
 
-	entities.push_back(new Carretera(App->physics, SCREEN_WIDTH / 3, SCREEN_HEIGHT / 3, carretera));
 	coche = new Coche(App->physics, 100, 100, Coche_Rojo);
 	entities.push_back(coche);
 
