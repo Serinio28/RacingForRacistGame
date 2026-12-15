@@ -222,8 +222,7 @@ public:
 	// Same push for every ball: a = F / m, heavier balls accelerate less
 	static constexpr float push_force = 0.0f; // N, to the right
 	float speed = 0;
-	float maxspeed = 10;
-	int nstincautomatic = 1;
+	float maxspeed = 20;
 
 	// Seconds before the ball is destroyed
 	static constexpr double lifetime = 10.0;
@@ -310,22 +309,21 @@ public:
 
 		body->body->ApplyForceToCenter(speed * direction, true);
 		body->body->SetAngularDamping(10);
-		if (IsKeyPressed(KEY_E) && nstincautomatic < 3) nstincautomatic += 1;
-		if (IsKeyPressed(KEY_Q) && nstincautomatic > 0) nstincautomatic -= 1;
+		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(3);
+		else if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(2);
+		else body->body->SetLinearDamping(1);
+	
+		if (IsKeyPressed(KEY_E) && maxspeed <= 40 && speed >= maxspeed-5) maxspeed+=20, (maxspeed == 0) ? maxspeed = 20 : maxspeed += 0;
+		if (IsKeyPressed(KEY_Q) && maxspeed >= 20 && speed <= maxspeed-20) maxspeed -= 20, (maxspeed == 0) ? maxspeed = -10 : maxspeed += 0;
+
 		if (IsKeyDown(KEY_W)) {
-			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(2);
-			else body->body->SetLinearDamping(1);
-			if (nstincautomatic == 1) (speed < maxspeed / 5) ? speed += 0.1 : (speed < maxspeed / 3) ? speed += 0.5 : speed += 0;
-			else if (nstincautomatic == 2) (speed < maxspeed / 4) ? speed += 0.1 : (speed < 2 * maxspeed / 3) ? speed += 0.2 : speed += 0;
-			else if (nstincautomatic == 3) (speed < maxspeed / 3) ? speed += 0.1 : (speed < maxspeed) ? speed += 0.3 : speed += 0.01;
-			else if (nstincautomatic == 0) (speed > -maxspeed / 3) ? speed -= 0.1 : (speed > -maxspeed / 3) ? speed -= 0.5 : speed -= 0;
+			if (maxspeed < 0) {
+				if (speed > maxspeed) speed -= 0.1;
+			}
+			else if (speed < maxspeed) speed += 0.1;
 		}
-		else if (speed > 0) speed -= 0.5;
-		else if (speed < 0) speed = 0;
-		else {
-			body->body->SetLinearDamping(1);
-		}
-		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(4);
+		else if (speed != 0) (speed < 0) ? speed += 0.1 : speed -= 0.1;
+		
 		if (IsKeyDown(KEY_D)) {
 			body->body->ApplyAngularImpulse(0.04, true);
 			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(0.07, true);
@@ -337,6 +335,8 @@ public:
 		//if (IsKeyDown(KEY_D)) body->body->ApplyForce(0.1*R, {15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//if (IsKeyDown(KEY_A)) body->body->ApplyForce(0.1*L, { 15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
+		DrawText(TextFormat("Speed: %.2f", speed), x-200, y-200, 20, WHITE);
+		DrawText(TextFormat("Max Speed: %.2f", maxspeed), x-200, y-250, 20, WHITE);
 	}
 
 public:
