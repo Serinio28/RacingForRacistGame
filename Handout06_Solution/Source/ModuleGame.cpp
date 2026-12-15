@@ -437,7 +437,7 @@ bool ModuleGame::Start()
 	rick = LoadTexture("Assets/rick_head.png");
 	Coche_Rojo = LoadTexture("Assets/coche_rojo.png");
 	carretera = LoadTexture("Assets/carretera.jpg");
-	fondo = LoadTexture("Assets/pista.png");
+	fondo = LoadTexture("Assets/pista2.png");
 
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 
@@ -522,7 +522,7 @@ update_status ModuleGame::Update()
 
 	// Fondo: se dibuja primero, centrado y al triple del tamano de la pantalla
 	Rectangle origen = { 0.0f, 0.0f, (float)fondo.width, (float)fondo.height };
-	Rectangle destino = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * 3.0f, SCREEN_HEIGHT * 3.0f };
+	Rectangle destino = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * 10.0f, SCREEN_HEIGHT * 10.0f };
 	DrawTexturePro(fondo, origen, destino, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
 
 	for (Ball* ball : balls)
