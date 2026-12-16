@@ -309,11 +309,11 @@ public:
 
 		body->body->ApplyForceToCenter(speed * direction, true);
 		body->body->SetAngularDamping(10);
-		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(3);
+		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(3), (speed>0) ? speed-=0.2 : speed = 0;
 		else if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(2);
 		else body->body->SetLinearDamping(1);
 	
-		if (IsKeyPressed(KEY_E) && maxspeed <= 40 && speed >= maxspeed-5) maxspeed+=20, (maxspeed == 0) ? maxspeed = 20 : maxspeed += 0;
+		if (IsKeyPressed(KEY_E) && maxspeed <= 40 && speed >= maxspeed-5) maxspeed+=20, (maxspeed == 10) ? maxspeed = 20 : maxspeed += 0;
 		if (IsKeyPressed(KEY_Q) && maxspeed >= 20 && speed <= maxspeed-20) maxspeed -= 20, (maxspeed == 0) ? maxspeed = -10 : maxspeed += 0;
 
 		if (IsKeyDown(KEY_W)) {
@@ -337,6 +337,13 @@ public:
 		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
 		DrawText(TextFormat("Speed: %.2f", speed), x-200, y-200, 20, WHITE);
 		DrawText(TextFormat("Max Speed: %.2f", maxspeed), x-200, y-250, 20, WHITE);
+		//________________________________________________________________________________________________________________________________________________DRAW
+		DrawCircle(x-700,y+500,200,BLACK);
+		DrawCircle(x-700,y+500,190,DARKGRAY);
+		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, {175 + 0.052f * 170 * body->body->GetLinearVelocity().Length() }, RED);
+		
+
+
 		if (IsKeyPressed(KEY_F11)) ToggleFullscreen(),SetWindowPosition(0,0);
 	}
 
