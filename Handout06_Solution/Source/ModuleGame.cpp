@@ -7,6 +7,9 @@
 
 #include <algorithm>
 
+
+Timer temporizador;
+
 // Only balls of the same colour merge
 enum BallColor
 {
@@ -292,6 +295,7 @@ public:
 
 	void Update() override
 	{
+
 		int x, y;
 		body->GetPosition(x, y);
 		int radius = Radius(mass);
@@ -337,6 +341,7 @@ public:
 		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
 		DrawText(TextFormat("Speed: %.2f", speed), x-200, y-200, 20, WHITE);
 		DrawText(TextFormat("Max Speed: %.2f", maxspeed), x-200, y-250, 20, WHITE);
+		DrawText(TextFormat("Tiempo: %.2f", temporizador.ReadSec()), x - 950, y-500, 20, WHITE);
 		//________________________________________________________________________________________________________________________________________________DRAW
 		DrawCircle(x-700,y+500,200,BLACK);
 		DrawCircle(x-700,y+500,190,DARKGRAY);
@@ -354,8 +359,6 @@ public:
 private:
 	Texture2D Coche_Rojo;
 };
-
-
 
 
 
@@ -450,7 +453,8 @@ bool ModuleGame::Start()
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 
 	spawn_timer.Start();
-
+	temporizador.Start();
+	
 	coche = new Coche(App->physics, 100, 100, Coche_Rojo);
 	entities.push_back(coche);
 
@@ -458,7 +462,7 @@ bool ModuleGame::Start()
 	camera.rotation = 0.0f;
 	camera.zoom = 1.0f;
 
-
+	
 
 	return ret;
 }
