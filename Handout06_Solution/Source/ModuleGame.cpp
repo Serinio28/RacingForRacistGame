@@ -290,6 +290,7 @@ public:
 
 	float speed = 0;
 	float maxspeed = 20;
+	bool H = false;
 
 	// En la hierba: mas frenado y menos velocidad
 	const float grass_damping = 2.5f;
@@ -522,6 +523,7 @@ public:
 			body->body->ApplyAngularImpulse(-0.04, true);
 			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(-0.07, true);
 		}
+		if (IsKeyPressed(KEY_H)) H = !H;
 		//if (IsKeyDown(KEY_D)) body->body->ApplyForce(0.1*R, {15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//if (IsKeyDown(KEY_A)) body->body->ApplyForce(0.1*L, { 15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
@@ -531,9 +533,10 @@ public:
 	{
 		int x, y;
 		body->GetPosition(x, y);
-
-		DrawText(TextFormat("Speed: %.2f", speed), x-200, y-200, 20, WHITE);
-		DrawText(TextFormat("Max Speed: %.2f", maxspeed), x-200, y-250, 20, WHITE);
+		if (H) {
+			DrawText(TextFormat("Speed: %.2f", speed), x - 800, y +260, 20, WHITE);
+			DrawText(TextFormat("Max Speed: %.2f", maxspeed), x - 800, y + 240, 20, WHITE);
+		}
 		DrawText(TextFormat("Tiempo: %.2f", en_marcha ? temporizador.ReadSec() : 0.0), x - 950, y-500, 20, WHITE);
 		//________________________________________________________________________________________________________________________________________________DRAW
 		DrawCircle(x-700,y+500,200,BLACK);
@@ -544,6 +547,35 @@ public:
 		DrawRectanglePro({ (float)x - 540, (float)y + 500, 20,10 }, { 0,0 }, { 0 }, WHITE);
 		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, {175 + 0.052f * 170 * std::min(body->body->GetLinearVelocity().Length(), 22.0f) }, RED);
 		
+		DrawRectangle(x + 600, y + 300, 350, 250, BLACK);
+		DrawRectangle(x + 610, y + 310, 330, 220, DARKGRAY);
+		DrawRectangle(x + 650, y + 400, 250, 10, BLACK);
+		DrawRectangle(x + 650, y + 410, 10, 50, BLACK);
+		DrawText(TextFormat("R"), x + 650, y + 470, 20, BLACK);
+		DrawRectangle(x + 890, y + 350, 10, 50, BLACK);
+		DrawText(TextFormat("3"), x + 890, y + 320, 20, BLACK);
+		DrawRectangle(x + 800, y + 410, 10, 50, BLACK);
+		DrawText(TextFormat("2"), x + 800, y + 470, 20, BLACK);
+		DrawRectangle(x + 730, y + 350, 10, 50, BLACK);
+		DrawText(TextFormat("1"), x + 730, y + 320, 20, BLACK);
+		switch ((int)maxspeed)
+		{
+		case -10:
+			DrawCircle(x + 655, y + 435, 15, GRAY);
+			break;
+		case 20:
+			DrawCircle(x + 735, y + 375, 15, GRAY);
+			break;
+		case 40:
+			DrawCircle(x + 805, y + 435, 15, GRAY);
+			break;
+		case 60:
+			DrawCircle(x + 895, y + 375, 15, GRAY);
+			break;
+		default:
+			DrawCircle(x + 775, y + 405, 15, GRAY);
+			break;
+		}
 
 
 
