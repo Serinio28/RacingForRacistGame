@@ -13,7 +13,7 @@ ModulePhysics::ModulePhysics(Application* app, bool start_enabled) : Module(app,
 	world = NULL;
 	ground = NULL;
 	mouse_joint = NULL;
-	debug = true;
+	debug = false;
 
 	// Some floor friction: heavy balls slow down and the light ones catch them
 	static_friction = 0.0f;
