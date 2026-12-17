@@ -318,15 +318,16 @@ public:
 		else body->body->SetLinearDamping(1);
 	
 		if (IsKeyPressed(KEY_E) && maxspeed <= 40 && speed >= maxspeed-5) maxspeed+=20, (maxspeed == 10) ? maxspeed = 20 : maxspeed += 0;
-		if (IsKeyPressed(KEY_Q) && maxspeed >= 20 && speed <= maxspeed-20) maxspeed -= 20, (maxspeed == 0) ? maxspeed = -10 : maxspeed += 0;
+		if (IsKeyPressed(KEY_Q) && maxspeed >= 20 && speed <= maxspeed-15) maxspeed -= 20, (maxspeed == 0) ? maxspeed = -10 : maxspeed += 0;
 
 		if (IsKeyDown(KEY_W)) {
 			if (maxspeed < 0) {
 				if (speed > maxspeed) speed -= 0.1;
 			}
-			else if (speed < maxspeed) speed += 0.1;
+			else if (speed < maxspeed) (speed>=maxspeed-25) ? speed += 0.3 : speed += 0.05;
+			else speed -= 0.1;
 		}
-		else if (speed != 0) (speed < 0) ? speed += 0.1 : speed -= 0.1;
+		else if (speed != 0) (speed < 0) ? speed += 0.1 : speed -= 0.2;
 		
 		if (IsKeyDown(KEY_D)) {
 			body->body->ApplyAngularImpulse(0.04, true);
@@ -345,8 +346,13 @@ public:
 		//________________________________________________________________________________________________________________________________________________DRAW
 		DrawCircle(x-700,y+500,200,BLACK);
 		DrawCircle(x-700,y+500,190,DARKGRAY);
+		DrawRectanglePro({ (float)x - 880, (float)y + 500, 20,10 }, { 0,0 }, { 0 }, WHITE);
+		DrawRectanglePro({ (float)x - 700 -180 * cosf(60*DEG2RAD), (float)y + 500 - 180*sinf(60*DEG2RAD), 20,10}, {0,0}, {60}, WHITE);
+		DrawRectanglePro({ (float)x - 700 - 180 * cosf(125 * DEG2RAD), (float)y + 500 - 180 * sinf(125 * DEG2RAD), 20,10 }, { 0,0 }, { 125 }, WHITE);
+		DrawRectanglePro({ (float)x - 540, (float)y + 500, 20,10 }, { 0,0 }, { 0 }, WHITE);
 		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, {175 + 0.052f * 170 * body->body->GetLinearVelocity().Length() }, RED);
 		
+
 
 
 		if (IsKeyPressed(KEY_F11)) ToggleFullscreen(),SetWindowPosition(0,0);
