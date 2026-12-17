@@ -674,19 +674,6 @@ private:
 	Texture2D texture;
 };
 
-// Barrera invisible: los puntos de Track.h (0..1) pasados a pixeles del mundo
-template <int N>
-static PhysBody* CreateBarrera(ModulePhysics* physics, const TrackPoint (&points)[N])
-{
-	std::vector<int> pixels;
-	for (const TrackPoint& point : points)
-	{
-		pixels.push_back((int)(point.x * MAP_RECT.width));
-		pixels.push_back((int)(point.y * MAP_RECT.height));
-	}
-	return physics->CreateChain((int)MAP_RECT.x, (int)MAP_RECT.y, pixels.data(), (int)pixels.size());
-}
-
 ModuleGame::ModuleGame(Application* app, bool start_enabled) : Module(app, start_enabled)
 {
 	ray_on = false;
@@ -729,9 +716,6 @@ bool ModuleGame::Start()
 		skins[i] = LoadTexture(TextFormat("Assets/coche_%s.png", files[i]));
 	}
 
-	barreras.push_back(CreateBarrera(App->physics, BARRERA_A));
-	barreras.push_back(CreateBarrera(App->physics, BARRERA_B));
-
 	pad = LoadTexture("Assets/pad_aceleracion.png");
 	SetTextureFilter(pad, TEXTURE_FILTER_BILINEAR);
 	for (const TrackPad& p : PADS)
@@ -763,12 +747,6 @@ bool ModuleGame::CleanUp()
 		delete p;
 	}
 	pads.clear();
-
-	for (PhysBody* barrera : barreras)
-	{
-		App->physics->DestroyBody(barrera);
-	}
-	barreras.clear();
 
 	App->physics->DestroyBody(sensor);
 	sensor = NULL;
@@ -928,7 +906,10 @@ bool ModuleGame::TocaHierba(PhysBody* pbody) const
 		int x = (int)((p.x * PIXELS_PER_METER - MAP_RECT.x) / MAP_RECT.width * mapa.width);
 		int y = (int)((p.y * PIXELS_PER_METER - MAP_RECT.y) / MAP_RECT.height * mapa.height);
 
-		// Fuera de la imagen GetImageColor devuelve negro transparente
+		// Fuera del mapa tambien frena
+		if (x < 0 || y < 0 || x >= mapa.width || y >= mapa.height)
+			return true;
+
 		Color color = GetImageColor(mapa, x, y);
 		if (color.g > 100 && color.r < 50 && color.b < 50)
 			return true;
@@ -961,6 +942,10 @@ void ModuleGame::DrawMinimap()
 		c->body->GetPosition(x, y);
 		float u = ((x - MAP_RECT.x) / MAP_RECT.width - MINIMAP_AREA.x) / MINIMAP_AREA.width;
 		float v = ((y - MAP_RECT.y) / MAP_RECT.height - MINIMAP_AREA.y) / MINIMAP_AREA.height;
+
+		// Si el coche se sale de la zona, se queda en el borde
+		u = std::min(std::max(u, 0.03f), 0.97f);
+		v = std::min(std::max(v, 0.06f), 0.94f);
 
 		// Mucho mas grande que a escala real: si no, no se veria
 		Texture2D texture = c->GetTexture();

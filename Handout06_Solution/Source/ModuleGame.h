@@ -89,7 +89,6 @@ public:
 	int posicion_final = 0;
 	int opcion = OPCION_EMPEZAR;
 
-	std::vector<PhysBody*> barreras;
 	std::vector<PadAceleracion*> pads;
 	Camera2D camera = { 0 };
 
