@@ -9,7 +9,7 @@ struct TrackPoint
 };
 
 // Barrera invisible a un lado de la carretera. El orden importa: las cadenas de Box2D solo chocan por una cara
-static constexpr TrackPoint BARRERA_A[] = {
+const TrackPoint BARRERA_A[] = {
 	{ 0.55544f, 0.31532f }, { 0.56021f, 0.31590f }, { 0.56483f, 0.31761f }, { 0.56915f, 0.32041f }, { 0.57301f, 0.32420f }, { 0.68003f, 0.46689f },
 	{ 0.68208f, 0.47044f }, { 0.68448f, 0.47635f }, { 0.68599f, 0.48276f }, { 0.68648f, 0.48720f }, { 0.68653f, 0.49168f }, { 0.68581f, 0.49833f },
 	{ 0.68480f, 0.50261f }, { 0.68254f, 0.50862f }, { 0.67827f, 0.51553f }, { 0.67428f, 0.51964f }, { 0.66977f, 0.52265f }, { 0.66492f, 0.52446f },
@@ -50,7 +50,7 @@ static constexpr TrackPoint BARRERA_A[] = {
 };
 
 // Barrera invisible al otro lado de la carretera. El orden importa: las cadenas de Box2D solo chocan por una cara
-static constexpr TrackPoint BARRERA_B[] = {
+const TrackPoint BARRERA_B[] = {
 	{ 0.24100f, 0.21933f }, { 0.22959f, 0.22006f }, { 0.22392f, 0.22096f }, { 0.21271f, 0.22384f }, { 0.20175f, 0.22813f }, { 0.19115f, 0.23379f },
 	{ 0.18100f, 0.24077f }, { 0.17139f, 0.24900f }, { 0.16682f, 0.25356f }, { 0.15819f, 0.26354f }, { 0.15031f, 0.27456f }, { 0.14325f, 0.28652f },
 	{ 0.13708f, 0.29933f }, { 0.13184f, 0.31287f }, { 0.12760f, 0.32700f }, { 0.12438f, 0.34161f }, { 0.12222f, 0.35656f }, { 0.12114f, 0.37172f },
@@ -95,7 +95,7 @@ static constexpr TrackPoint BARRERA_B[] = {
 };
 
 // Centro de la carretera, en el sentido de la carrera. El punto 0 esta en la linea de salida
-static constexpr TrackPoint CENTRO[] = {
+const TrackPoint CENTRO[] = {
 	{ 0.45750f, 0.74267f }, { 0.46306f, 0.74267f }, { 0.46861f, 0.74267f }, { 0.47417f, 0.74267f }, { 0.47973f, 0.74267f }, { 0.48529f, 0.74267f },
 	{ 0.49084f, 0.74267f }, { 0.49640f, 0.74267f }, { 0.50196f, 0.74267f }, { 0.50751f, 0.74267f }, { 0.51307f, 0.74267f }, { 0.51863f, 0.74267f },
 	{ 0.52419f, 0.74267f }, { 0.52974f, 0.74267f }, { 0.53530f, 0.74267f }, { 0.54086f, 0.74267f }, { 0.54641f, 0.74267f }, { 0.55197f, 0.74267f },
@@ -207,7 +207,7 @@ static constexpr TrackPoint CENTRO[] = {
 	{ 0.39637f, 0.74267f }, { 0.40193f, 0.74267f }, { 0.40749f, 0.74267f }, { 0.41304f, 0.74267f }, { 0.41860f, 0.74267f }, { 0.42416f, 0.74267f },
 	{ 0.42971f, 0.74267f }, { 0.43527f, 0.74267f }, { 0.44083f, 0.74267f }, { 0.44639f, 0.74267f }, { 0.45194f, 0.74267f },
 };
-static constexpr int CENTRO_SIZE = sizeof(CENTRO) / sizeof(CENTRO[0]);
+const int CENTRO_SIZE = sizeof(CENTRO) / sizeof(CENTRO[0]);
 
 // Pads de aceleracion: centro y direccion en grados (sentido de la carrera, el del coche al salir)
 struct TrackPad
@@ -215,7 +215,7 @@ struct TrackPad
 	float x, y, angle;
 };
 
-static constexpr TrackPad PADS[] = {
+const TrackPad PADS[] = {
 	{ 0.62008f, 0.72853f, 0.0f },
 	{ 0.85404f, 0.51154f, -90.0f },
 	{ 0.38250f, 0.28146f, 180.0f },

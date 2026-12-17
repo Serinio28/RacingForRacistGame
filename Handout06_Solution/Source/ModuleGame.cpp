@@ -14,23 +14,23 @@
 Timer temporizador;
 
 // Mapa: posicion y tamano en el mundo, en pixeles
-static constexpr float MAP_SCALE = 7.5f; // veces el tamano de la pantalla
-static const Rectangle MAP_RECT = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * MAP_SCALE, SCREEN_HEIGHT * MAP_SCALE };
+const float MAP_SCALE = 7.5f; // veces el tamano de la pantalla
+const Rectangle MAP_RECT = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * MAP_SCALE, SCREEN_HEIGHT * MAP_SCALE };
 
 // Linea de salida: delante de la parrilla, de borde a borde de la carretera (0..1)
-static constexpr float FINISH_X = 0.4575f;
-static constexpr float FINISH_TOP = 0.7145f;
-static constexpr float FINISH_BOTTOM = 0.7708f;
+const float FINISH_X = 0.4575f;
+const float FINISH_TOP = 0.7145f;
+const float FINISH_BOTTOM = 0.7708f;
 
 // Carrera
-static constexpr int VUELTAS = 3;
-static constexpr int NUM_CPUS = 3;
-static constexpr int CUENTA_ATRAS = 3; // segundos
+const int VUELTAS = 3;
+const int NUM_CPUS = 3;
+const int CUENTA_ATRAS = 3; // segundos
 
 // Parrilla: la pole es el puesto 0. El jugador sale el ultimo
-static constexpr float GRID_FIRST = 130.0f;   // pixeles de la linea al primer coche
-static constexpr float GRID_SPACING = 100.0f; // pixeles entre puestos
-static constexpr float GRID_SIDE = 110.0f;    // pixeles desde el centro de la carretera
+const float GRID_FIRST = 130.0f;   // pixeles de la linea al primer coche
+const float GRID_SPACING = 100.0f; // pixeles entre puestos
+const float GRID_SIDE = 110.0f;    // pixeles desde el centro de la carretera
 
 // Punto del centro de la carretera, en pixeles del mundo. Da la vuelta al circuito
 static Vector2 PuntoPista(int i)
@@ -69,9 +69,9 @@ static void DrawTextCentrado(const char* text, int y, int size, Color color)
 }
 
 // Minimapa: zona del mapa que se ve (0..1, solo el circuito) y posicion en pantalla
-static const Rectangle MINIMAP_AREA = { 0.115f, 0.20f, 0.77f, 0.60f };
-static constexpr float MINIMAP_WIDTH = 420.0f;
-static constexpr float MINIMAP_MARGIN = 20.0f;
+const Rectangle MINIMAP_AREA = { 0.115f, 0.20f, 0.77f, 0.60f };
+const float MINIMAP_WIDTH = 420.0f;
+const float MINIMAP_MARGIN = 20.0f;
 
 // Only balls of the same colour merge
 enum BallColor
@@ -185,10 +185,10 @@ class Ball : public PhysicEntity
 {
 public:
 	// Same push for every ball: a = F / m, heavier balls accelerate less
-	static constexpr float push_force = 100.0f; // N, to the right
+	const float push_force = 100.0f; // N, to the right
 
 	// Seconds before the ball is destroyed
-	static constexpr double lifetime = 10.0;
+	const double lifetime = 10.0;
 
 	// TODO 1: Initial velocity, in m/s
 	// TODO 7: Send the collision filter of its colour
@@ -286,18 +286,18 @@ class Coche : public PhysicEntity
 {
 public:
 	// Same push for every ball: a = F / m, heavier balls accelerate less
-	static constexpr float push_force = 0.0f; // N, to the right
+	const float push_force = 0.0f; // N, to the right
 
 	float speed = 0;
 	float maxspeed = 20;
 
 	// En la hierba: mas frenado y menos velocidad
-	static constexpr float grass_damping = 2.5f;
-	static constexpr float grass_max_speed = 15.0f;
+	const float grass_damping = 2.5f;
+	const float grass_max_speed = 15.0f;
 	bool en_hierba = false;
 
 	// Impulso de los pads de aceleracion, en N*s
-	static constexpr float boost_impulse = 38.0f;
+	const float boost_impulse = 38.0f;
 
 	// Pad que esta pisando, para que solo empuje una vez
 	const PhysicEntity* pad = nullptr;
@@ -342,7 +342,7 @@ public:
 	}
 
 	// Seconds before the ball is destroyed
-	static constexpr double lifetime = 10.0;
+	const double lifetime = 10.0;
 
 	// TODO 1: Initial velocity, in m/s
 	// TODO 7: Send the collision filter of its colour
@@ -563,47 +563,47 @@ private:
 
 
 
+// Pivot 0, 0
+const int puntos_carretera[64] = {
+	14, 36,
+	42, 40,
+	40, 0,
+	75, 30,
+	88, 4,
+	94, 39,
+	111, 36,
+	104, 58,
+	107, 62,
+	117, 67,
+	109, 73,
+	110, 85,
+	106, 91,
+	109, 99,
+	103, 104,
+	100, 115,
+	106, 121,
+	103, 125,
+	98, 126,
+	95, 137,
+	83, 147,
+	67, 147,
+	53, 140,
+	46, 132,
+	34, 136,
+	38, 126,
+	23, 123,
+	30, 114,
+	10, 102,
+	29, 90,
+	0, 75,
+	30, 62
+};
+
 class Carretera : public PhysicEntity
 {
 public:
-	// Pivot 0, 0
-	static constexpr int carretera[64] = {
-		14, 36,
-		42, 40,
-		40, 0,
-		75, 30,
-		88, 4,
-		94, 39,
-		111, 36,
-		104, 58,
-		107, 62,
-		117, 67,
-		109, 73,
-		110, 85,
-		106, 91,
-		109, 99,
-		103, 104,
-		100, 115,
-		106, 121,
-		103, 125,
-		98, 126,
-		95, 137,
-		83, 147,
-		67, 147,
-		53, 140,
-		46, 132,
-		34, 136,
-		38, 126,
-		23, 123,
-		30, 114,
-		10, 102,
-		29, 90,
-		0, 75,
-		30, 62
-	};
-
 	Carretera(ModulePhysics* physics, int _x, int _y, Texture2D _texture)
-		: PhysicEntity(physics->CreateChain(_x, _y, carretera, 64))
+		: PhysicEntity(physics->CreateChain(_x, _y, puntos_carretera, 64))
 		, texture(_texture)
 	{
 
@@ -628,10 +628,10 @@ private:
 class PadAceleracion : public PhysicEntity
 {
 public:
-	static constexpr int width = 180;
-	static constexpr int height = 110;
-	static constexpr int frames = 5;
-	static constexpr double frame_time = 0.08; // segundos
+	static const int width = 180;
+	static const int height = 110;
+	static const int frames = 5;
+	const double frame_time = 0.08; // segundos
 
 	PadAceleracion(ModulePhysics* physics, int _x, int _y, float angle, Texture2D _texture)
 		: PhysicEntity(physics->CreateRectangleSensor(_x, _y, width / 2, height / 2, angle))

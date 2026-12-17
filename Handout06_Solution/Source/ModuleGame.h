@@ -80,7 +80,7 @@ public:
 	std::vector<Coche*> coches; // todos. Los borra entities
 
 	// Aspecto de los coches. skin: el elegido por el jugador
-	static constexpr int NUM_SKINS = 7;
+	static const int NUM_SKINS = 7;
 	Texture2D skins[NUM_SKINS];
 	int skin = 0;
 
