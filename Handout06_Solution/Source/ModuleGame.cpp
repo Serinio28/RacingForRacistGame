@@ -894,7 +894,7 @@ void ModuleGame::DrawCarrera()
 		DrawCircle(x - 120 + i * 120, y + 65, 48, light);
 	}
 
-	DrawTextCentrado(numero > 0 ? TextFormat("%d", numero) : "YA!", y + 150, 120, numero > 0 ? WHITE : GREEN);
+	DrawTextCentrado(numero > 0 ? TextFormat("%d", numero) : "GO!", y + 150, 120, numero > 0 ? WHITE : GREEN);
 }
 
 // Pantalla final: tiempos y menu
