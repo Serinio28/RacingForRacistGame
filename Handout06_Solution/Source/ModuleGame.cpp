@@ -461,7 +461,7 @@ bool ModuleGame::Start()
 	spawn_timer.Start();
 	temporizador.Start();
 	
-	coche = new Coche(App->physics, 100, 100, Coche_Rojo);
+	coche = new Coche(App->physics, 6750, 7000, Coche_Rojo);
 	entities.push_back(coche);
 
 	camera.offset = { SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
