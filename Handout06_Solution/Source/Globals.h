@@ -37,5 +37,6 @@ enum update_status
 #define WIN_RESIZABLE		false
 #define WIN_BORDERLESS		false
 #define WIN_FULLSCREEN_DESKTOP false
-#define VSYNC				true
+#define VSYNC				false
+#define MAX_FPS				60 // La fisica avanza un paso por frame: cambiarlo cambia la velocidad del juego
 #define TITLE "Physics 2D Playground"

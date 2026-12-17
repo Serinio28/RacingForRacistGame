@@ -4,13 +4,15 @@
 #include "ModuleGame.h"
 #include "ModuleAudio.h"
 #include "ModulePhysics.h"
+#include "Track.h"
 
 #include <algorithm>
+#include <cfloat>
+#include <cmath>
 
 
 Timer temporizador;
 
-<<<<<<< HEAD
 // Mapa: posicion y tamano en el mundo, en pixeles
 const float MAP_SCALE = 7.5f; // veces el tamano de la pantalla
 const Rectangle MAP_RECT = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * MAP_SCALE, SCREEN_HEIGHT * MAP_SCALE };
@@ -71,8 +73,6 @@ const Rectangle MINIMAP_AREA = { 0.115f, 0.20f, 0.77f, 0.60f };
 const float MINIMAP_WIDTH = 420.0f;
 const float MINIMAP_MARGIN = 20.0f;
 
-=======
->>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 // Only balls of the same colour merge
 enum BallColor
 {
@@ -286,7 +286,6 @@ class Coche : public PhysicEntity
 {
 public:
 	// Same push for every ball: a = F / m, heavier balls accelerate less
-<<<<<<< HEAD
 	const float push_force = 0.0f; // N, to the right
 
 	float speed = 0;
@@ -342,12 +341,6 @@ public:
 		body->body->ApplyLinearImpulseToCenter(boost_impulse * direction, true);
 	}
 
-=======
-	static constexpr float push_force = 0.0f; // N, to the right
-	float speed = 0;
-	float maxspeed = 20;
-
->>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 	// Seconds before the ball is destroyed
 	const double lifetime = 10.0;
 
@@ -416,18 +409,89 @@ public:
 
 	void Update() override
 	{
+		Draw();
 
+		if (en_marcha)
+		{
+			if (es_cpu) ControlCPU();
+			else ControlJugador();
+			FrenarEnHierba();
+		}
+
+		if (!es_cpu)
+			DrawHUD();
+	}
+
+	void Draw()
+	{
 		int x, y;
 		body->GetPosition(x, y);
-		int radius = Radius(mass);
 
 		Rectangle source = { 0.0f, 0.0f, (float)Coche_Rojo.width, (float)Coche_Rojo.height };
 		Rectangle dest = { (float)x, (float)y, 2 * (float)Coche_Rojo.width, 2 * (float)Coche_Rojo.height };
 		Vector2 origin = { 2*(float)Coche_Rojo.width / 2.0f, 2*(float)Coche_Rojo.height / 2.0f };
-		DrawTexturePro(Coche_Rojo, source, dest, origin, body->GetRotation() * RAD2DEG, RED);
+		DrawTexturePro(Coche_Rojo, source, dest, origin, body->GetRotation() * RAD2DEG, WHITE);
+	}
 
+	void FrenarEnHierba()
+	{
+		if (!en_hierba)
+			return;
 
+		body->body->SetLinearDamping(std::max(body->body->GetLinearDamping(), grass_damping));
+		if (speed > grass_max_speed) speed -= 0.5f;
+	}
 
+	// Va hacia un punto de la carretera por delante y frena segun la curva que viene
+	void ControlCPU()
+	{
+		b2Vec2 position = body->body->GetPosition();
+		b2Vec2 velocity = body->body->GetLinearVelocity();
+		float v = velocity.Length();
+		float angle = body->GetRotation();
+
+		int lejos = 3 + (int)(v * 0.35f);
+		float road = AnguloPista(indice_pista + lejos);
+		Vector2 target = PuntoPista(indice_pista + lejos);
+		target.x -= sinf(road) * carril;
+		target.y += cosf(road) * carril;
+
+		// Corrige tambien el derrape: la direccion en la que se mueve de verdad
+		float wanted = atan2f(target.y - position.y * PIXELS_PER_METER, target.x - position.x * PIXELS_PER_METER);
+		float slide = (v > 2.0f) ? NormalizarAngulo(wanted - atan2f(velocity.y, velocity.x)) : 0.0f;
+		float error = NormalizarAngulo(wanted + 0.6f * slide - angle);
+
+		// Como mucho gira igual que el jugador con SHIFT
+		float turn = std::min(std::max(error * 0.3f, -0.11f), 0.11f);
+		body->body->ApplyAngularImpulse(turn, true);
+
+		float curve = fabsf(NormalizarAngulo(AnguloPista(indice_pista + lejos * 2) - AnguloPista(indice_pista + 1)));
+		float impulse = potencia * (1.0f - 0.55f * std::min(curve / 1.2f, 1.0f));
+
+		// Frena si va mas rapido de lo que llegaria con ese impulso
+		bool too_fast = v > 1.2f * impulse / (body->body->GetMass() * PHYSICS_DT);
+		body->body->SetLinearDamping(too_fast ? 2.5f : 1.0f);
+		body->body->SetAngularDamping(10);
+		body->body->ApplyLinearImpulseToCenter(impulse * b2Vec2(cosf(angle), sinf(angle)), true);
+
+		// Atascado: vuelve al centro de la carretera
+		if (recorrido > recorrido_anterior)
+		{
+			recorrido_anterior = recorrido;
+			frames_parado = 0;
+		}
+		else if (++frames_parado > 240)
+		{
+			Vector2 p = PuntoPista(indice_pista);
+			body->body->SetTransform(b2Vec2(PIXEL_TO_METERS(p.x), PIXEL_TO_METERS(p.y)), AnguloPista(indice_pista));
+			body->body->SetLinearVelocity(b2Vec2_zero);
+			recorrido_anterior = recorrido;
+			frames_parado = 0;
+		}
+	}
+
+	void ControlJugador()
+	{
 		b2Vec2 direction = { cosf(body->GetRotation()), sinf(body->GetRotation()) };
 		//b2Vec2 L = { sinf(body->GetRotation()), -cosf(body->GetRotation()) };
 		//b2Vec2 R = { -sinf(body->GetRotation()), cosf(body->GetRotation()) };
@@ -461,9 +525,16 @@ public:
 		//if (IsKeyDown(KEY_D)) body->body->ApplyForce(0.1*R, {15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//if (IsKeyDown(KEY_A)) body->body->ApplyForce(0.1*L, { 15 * cosf(body->GetRotation()),15 * sinf(body->GetRotation()) }, true);
 		//DrawCircle(x+15 * cosf(body->GetRotation()), y+15 * sinf(body->GetRotation()),2,BLUE);
+	}
+
+	void DrawHUD()
+	{
+		int x, y;
+		body->GetPosition(x, y);
+
 		DrawText(TextFormat("Speed: %.2f", speed), x-200, y-200, 20, WHITE);
 		DrawText(TextFormat("Max Speed: %.2f", maxspeed), x-200, y-250, 20, WHITE);
-		DrawText(TextFormat("Tiempo: %.2f", temporizador.ReadSec()), x - 950, y-500, 20, WHITE);
+		DrawText(TextFormat("Tiempo: %.2f", en_marcha ? temporizador.ReadSec() : 0.0), x - 950, y-500, 20, WHITE);
 		//________________________________________________________________________________________________________________________________________________DRAW
 		DrawCircle(x-700,y+500,200,BLACK);
 		DrawCircle(x-700,y+500,190,DARKGRAY);
@@ -471,7 +542,7 @@ public:
 		DrawRectanglePro({ (float)x - 700 -180 * cosf(60*DEG2RAD), (float)y + 500 - 180*sinf(60*DEG2RAD), 20,10}, {0,0}, {60}, WHITE);
 		DrawRectanglePro({ (float)x - 700 - 180 * cosf(125 * DEG2RAD), (float)y + 500 - 180 * sinf(125 * DEG2RAD), 20,10 }, { 0,0 }, { 125 }, WHITE);
 		DrawRectanglePro({ (float)x - 540, (float)y + 500, 20,10 }, { 0,0 }, { 0 }, WHITE);
-		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, {175 + 0.052f * 170 * body->body->GetLinearVelocity().Length() }, RED);
+		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, {175 + 0.052f * 170 * std::min(body->body->GetLinearVelocity().Length(), 22.0f) }, RED);
 		
 
 
@@ -482,6 +553,8 @@ public:
 public:
 	float mass;
 	CarColor color2;
+
+	Texture2D GetTexture() const { return Coche_Rojo; }
 
 private:
 	Texture2D Coche_Rojo;
@@ -551,7 +624,6 @@ private:
 	Texture2D texture;
 };
 
-<<<<<<< HEAD
 // Pad en el suelo: acelera el coche al pisarlo. Animacion de 5 frames
 class PadAceleracion : public PhysicEntity
 {
@@ -602,8 +674,6 @@ private:
 	Texture2D texture;
 };
 
-=======
->>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 ModuleGame::ModuleGame(Application* app, bool start_enabled) : Module(app, start_enabled)
 {
 	ray_on = false;
@@ -626,14 +696,20 @@ bool ModuleGame::Start()
 	circle = LoadTexture("Assets/wheel.png");
 	box = LoadTexture("Assets/crate.png");
 	rick = LoadTexture("Assets/rick_head.png");
-	Coche_Rojo = LoadTexture("Assets/coche_rojo.png");
 	carretera = LoadTexture("Assets/carretera.jpg");
-	fondo = LoadTexture("Assets/pista2.png");
+	fondo = LoadTexture("Assets/pista2_hd.png");
+	SetTextureFilter(fondo, TEXTURE_FILTER_BILINEAR);
+
+	// El minimapa usa la imagen pequena, con mipmaps para que no parpadee al reducirla
+	// Tambien se guarda en memoria para saber donde hay hierba
+	mapa = LoadImage("Assets/pista2.png");
+	minimapa = LoadTextureFromImage(mapa);
+	GenTextureMipmaps(&minimapa);
+	SetTextureFilter(minimapa, TEXTURE_FILTER_TRILINEAR);
 
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 
 	spawn_timer.Start();
-<<<<<<< HEAD
 	const char* files[NUM_SKINS] = { "rojo", "azul", "verde", "naranja", "rosa", "gris", "italia" };
 	for (int i = 0; i < NUM_SKINS; ++i)
 	{
@@ -646,16 +722,12 @@ bool ModuleGame::Start()
 	{
 		pads.push_back(new PadAceleracion(App->physics, (int)(MAP_RECT.x + p.x * MAP_RECT.width), (int)(MAP_RECT.y + p.y * MAP_RECT.height), p.angle * DEG2RAD, pad));
 	}
-=======
-	temporizador.Start();
-	
-	coche = new Coche(App->physics, 6750, 7000, Coche_Rojo);
-	entities.push_back(coche);
->>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 
 	camera.offset = { SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f };
 	camera.rotation = 0.0f;
 	camera.zoom = 1.0f;
+
+	EmpezarCarrera();
 
 	
 
@@ -669,7 +741,6 @@ bool ModuleGame::CleanUp()
 
 	DestroyAllEntities();
 
-<<<<<<< HEAD
 	for (PadAceleracion* p : pads)
 	{
 		App->physics->DestroyBody(p->body);
@@ -677,8 +748,6 @@ bool ModuleGame::CleanUp()
 	}
 	pads.clear();
 
-=======
->>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 	App->physics->DestroyBody(sensor);
 	sensor = NULL;
 
@@ -687,7 +756,13 @@ bool ModuleGame::CleanUp()
 	UnloadTexture(rick);
 	UnloadTexture(carretera);
 	UnloadTexture(fondo);
-	UnloadTexture(Coche_Rojo);
+	UnloadTexture(minimapa);
+	UnloadTexture(pad);
+	for (Texture2D& texture : skins)
+	{
+		UnloadTexture(texture);
+	}
+	UnloadImage(mapa);
 
 	return true;
 }
@@ -716,6 +791,11 @@ update_status ModuleGame::Update()
 		DestroyAllEntities();
 	}
 
+	if (estado == RESULTADOS)
+		return UpdateResultados();
+
+	UpdateCarrera();
+
 	// Prepare for raycast ------------------------------------------------------
 
 	if (coche != nullptr)
@@ -737,10 +817,17 @@ update_status ModuleGame::Update()
 
 	BeginMode2D(camera);
 
-	// Fondo: se dibuja primero, centrado y al triple del tamano de la pantalla
+	// Fondo: se dibuja primero
 	Rectangle origen = { 0.0f, 0.0f, (float)fondo.width, (float)fondo.height };
-	Rectangle destino = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * 10.0f, SCREEN_HEIGHT * 10.0f };
-	DrawTexturePro(fondo, origen, destino, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+	DrawTexturePro(fondo, origen, MAP_RECT, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+
+	DrawFinishLine();
+	DrawParrilla();
+
+	for (PadAceleracion* p : pads)
+	{
+		p->Update();
+	}
 
 	for (Ball* ball : balls)
 	{
@@ -781,12 +868,14 @@ update_status ModuleGame::Update()
 
 	EndMode2D();
 
+	DrawMinimap();
+	DrawCarrera();
+
 	DrawText(TextFormat("Static (S): %.1f   Dynamic (D): %.1f", App->physics->static_friction, App->physics->dynamic_friction), 10, SCREEN_HEIGHT - 30, 20, BLACK);
 
 	return UPDATE_CONTINUE;
 }
 
-<<<<<<< HEAD
 // Linea de salida a cuadros blancos y negros
 void ModuleGame::DrawFinishLine()
 {
@@ -1086,8 +1175,6 @@ void ModuleGame::DrawParrilla()
 	}
 }
 
-=======
->>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 // Circles play bonus_fx when they collide. Balls of the same colour merge
 void ModuleGame::OnCollision(PhysBody* bodyA, PhysBody* bodyB)
 {
@@ -1162,6 +1249,7 @@ void ModuleGame::DestroyAllEntities()
 		delete entity;
 	}
 	entities.clear();
+	coches.clear();
 	coche = nullptr;
 
 	for (Ball* ball : balls)
