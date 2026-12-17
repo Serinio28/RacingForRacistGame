@@ -23,8 +23,8 @@ bool ModuleWindow::Init()
 	bool resizable = WIN_RESIZABLE;
 	bool vsync = VSYNC;
 
-	width = SCREEN_WIDTH;
-	height = SCREEN_HEIGHT;
+	width = GetMonitorWidth(GetCurrentMonitor());//SCREEN_WIDTH;
+	height = GetMonitorHeight(GetCurrentMonitor());//SCREEN_HEIGHT;
 
 	if (fullscreen == true) flags |= FLAG_FULLSCREEN_MODE;
 
