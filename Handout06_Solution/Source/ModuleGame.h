@@ -93,6 +93,7 @@ public:
 	Camera2D camera = { 0 };
 
 	uint32 bonus_fx;
+	uint32 ph;
 
 	vec2<int> ray;
 	bool ray_on;

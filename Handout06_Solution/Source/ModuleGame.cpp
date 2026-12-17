@@ -447,6 +447,7 @@ bool ModuleGame::Start()
 	SetTextureFilter(minimapa, TEXTURE_FILTER_TRILINEAR);
 
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
+	ph = App->audio->LoadFx("Assets/bonus.wav");
 
 	spawn_timer.Start();
 	const char* files[NUM_SKINS] = { "rojo", "azul", "verde", "naranja", "rosa", "gris", "italia" };
