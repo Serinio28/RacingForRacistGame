@@ -7,8 +7,6 @@
 #include "Track.h"
 
 #include <algorithm>
-#include <cfloat>
-#include <cmath>
 
 
 Timer temporizador;
@@ -73,36 +71,6 @@ const Rectangle MINIMAP_AREA = { 0.115f, 0.20f, 0.77f, 0.60f };
 const float MINIMAP_WIDTH = 420.0f;
 const float MINIMAP_MARGIN = 20.0f;
 
-// Only balls of the same colour merge
-enum BallColor
-{
-	BALL_RED,
-	BALL_BLUE,
-	BALL_GHOST
-};
-
-enum CarColor
-{
-	CAR_RED,
-	CAR_BLUE,
-	CAR_BLACK
-};
-
-// TODO 5: Category flags, one bit each. Keep 0x0001 for DEFAULT: the rest of the scene
-enum PhysicCategory
-{
-	CATEGORY_DEFAULT = 1 << 0,
-	CATEGORY_RED = 1 << 1,
-	CATEGORY_BLUE = 1 << 2,
-	CATEGORY_GHOST = 1 << 3
-};
-
-// TODO 8: Same negative group: never collide with each other
-enum PhysicGroup
-{
-	GROUP_GHOSTS = -1
-};
-
 // Base class for everything in the scene that has a physics body
 class PhysicEntity
 {
@@ -123,164 +91,6 @@ public:
 public:
 	PhysBody* body;
 };
-
-class Circle : public PhysicEntity
-{
-public:
-	Circle(ModulePhysics* physics, int _x, int _y, Texture2D _texture)
-		: PhysicEntity(physics->CreateCircle(_x, _y, 25))
-		, texture(_texture)
-	{
-
-	}
-
-	void Update() override
-	{
-		int x, y;
-		body->GetPosition(x, y);
-
-		// Red when the mouse is inside the body
-		Color tint = body->Contains(GetMouseX(), GetMouseY()) ? RED : WHITE;
-
-		// Box2D positions are the center of the body: draw the texture around its center
-		Rectangle source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
-		Rectangle dest = { (float)x, (float)y, (float)texture.width, (float)texture.height };
-		Vector2 origin = { (float)texture.width / 2.0f, (float)texture.height / 2.0f };
-		DrawTexturePro(texture, source, dest, origin, body->GetRotation() * RAD2DEG, tint);
-	}
-
-private:
-	Texture2D texture;
-};
-
-class Box : public PhysicEntity
-{
-public:
-	Box(ModulePhysics* physics, int _x, int _y, Texture2D _texture)
-		: PhysicEntity(physics->CreateRectangle(_x, _y, 50, 25))
-		, texture(_texture)
-	{
-
-	}
-
-	void Update() override
-	{
-		int x, y;
-		body->GetPosition(x, y);
-
-		Color tint = body->Contains(GetMouseX(), GetMouseY()) ? RED : WHITE;
-
-		Rectangle source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
-		Rectangle dest = { (float)x, (float)y, (float)texture.width, (float)texture.height };
-		Vector2 origin = { (float)texture.width / 2.0f, (float)texture.height / 2.0f };
-		DrawTexturePro(texture, source, dest, origin, body->GetRotation() * RAD2DEG, tint);
-	}
-
-private:
-	Texture2D texture;
-};
-
-// Top view ball: random mass and colour, pushed to the right, rubs against the floor
-class Ball : public PhysicEntity
-{
-public:
-	// Same push for every ball: a = F / m, heavier balls accelerate less
-	const float push_force = 100.0f; // N, to the right
-
-	// Seconds before the ball is destroyed
-	const double lifetime = 10.0;
-
-	// TODO 1: Initial velocity, in m/s
-	// TODO 7: Send the collision filter of its colour
-	Ball(ModulePhysics* physics, int _x, int _y, float _mass, BallColor _color, Texture2D _texture, b2Vec2 velocity = b2Vec2_zero)
-		: PhysicEntity(physics->CreateCircle(_x, _y, Radius(_mass), Density(_mass), Category(_color), Mask(_color), Group(_color)))
-		, mass(_mass)
-		, color(_color)
-		, texture(_texture)
-	{
-		body->body->SetLinearVelocity(velocity);
-	}
-
-	// Heavier balls are bigger
-	// Same material: area grows with mass, so radius grows with sqrt(mass)
-	// 1 kg -> 10 px, 100 kg -> 100 px
-	static int Radius(float mass)
-	{
-		return (int)(10.0f * sqrtf(mass));
-	}
-
-	// mass = density * area, area in m^2
-	static float Density(float mass)
-	{
-		float radius = PIXEL_TO_METERS(Radius(mass));
-		return mass / (b2_pi * radius * radius);
-	}
-
-	// TODO 7: Red balls collide with red balls, ghosts and the scene. Same for blue
-	// Ghosts collide with everything
-	static uint16 Category(BallColor color)
-	{
-		switch (color)
-		{
-		case BALL_RED: return CATEGORY_RED;
-		case BALL_BLUE: return CATEGORY_BLUE;
-		default: return CATEGORY_GHOST;
-		}
-	}
-
-	static uint16 Mask(BallColor color)
-	{
-		switch (color)
-		{
-		case BALL_RED: return CATEGORY_DEFAULT | CATEGORY_RED | CATEGORY_GHOST;
-		case BALL_BLUE: return CATEGORY_DEFAULT | CATEGORY_BLUE | CATEGORY_GHOST;
-		default: return CATEGORY_DEFAULT | CATEGORY_RED | CATEGORY_BLUE | CATEGORY_GHOST;
-		}
-	}
-
-	// TODO 8: Ghosts share a negative group: they never touch each other, whatever their mask says
-	static int16 Group(BallColor color)
-	{
-		return (color == BALL_GHOST) ? GROUP_GHOSTS : 0;
-	}
-
-	Color Tint() const
-	{
-		switch (color)
-		{
-		case BALL_RED: return Color{ 255, 110, 110, 255 };
-		case BALL_BLUE: return Color{ 110, 150, 255, 255 };
-		default: return Fade(WHITE, 0.4f);
-		}
-	}
-
-	void Update() override
-	{
-		int x, y;
-		body->GetPosition(x, y);
-
-		int radius = Radius(mass);
-
-		Rectangle source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
-		Rectangle dest = { (float)x, (float)y, (float)radius * 2.0f, (float)radius * 2.0f };
-		Vector2 origin = { (float)radius, (float)radius };
-		DrawTexturePro(texture, source, dest, origin, body->GetRotation() * RAD2DEG, Tint());
-
-		const char* text = TextFormat("%d kg", (int)mass);
-		DrawText(text, x - MeasureText(text, 20) / 2, y - 10, 20, BLACK);
-	}
-
-public:
-	float mass;
-	BallColor color;
-	Timer life;
-
-private:
-	Texture2D texture;
-};
-
-
-
 
 class Coche : public PhysicEntity
 {
@@ -368,44 +178,6 @@ public:
 	{
 		float radius = PIXEL_TO_METERS(Radius(mass));
 		return mass / (b2_pi * radius * radius);
-	}
-
-	// TODO 7: Red balls collide with red balls, ghosts and the scene. Same for blue
-	// Ghosts collide with everything
-	static uint16 Category(CarColor color2)
-	{
-		switch (color2)
-		{
-		case CAR_RED: return CATEGORY_RED;
-		case CAR_BLUE: return CATEGORY_BLUE;
-		default: return CATEGORY_GHOST;
-		}
-	}
-
-	static uint16 Mask(CarColor color2)
-	{
-		switch (color2)
-		{
-		case CAR_RED: return CATEGORY_DEFAULT | CATEGORY_RED | CATEGORY_GHOST;
-		case CAR_BLUE: return CATEGORY_DEFAULT | CATEGORY_BLUE | CATEGORY_GHOST;
-		default: return CATEGORY_DEFAULT | CATEGORY_RED | CATEGORY_BLUE | CATEGORY_GHOST;
-		}
-	}
-
-	// TODO 8: Ghosts share a negative group: they never touch each other, whatever their mask says
-	static int16 Group(CarColor color2)
-	{
-		return (color2 == CAR_BLACK) ? GROUP_GHOSTS : 0;
-	}
-
-	Color Tint() const
-	{
-		switch (color2)
-		{
-		case CAR_RED: return Color{ 255, 110, 110, 255 };
-		case CAR_BLUE: return Color{ 110, 150, 255, 255 };
-		default: return Fade(WHITE, 0.4f);
-		}
 	}
 
 	void Update() override
@@ -584,76 +356,11 @@ public:
 
 public:
 	float mass;
-	CarColor color2;
 
 	Texture2D GetTexture() const { return Coche_Rojo; }
 
 private:
 	Texture2D Coche_Rojo;
-};
-
-
-
-
-// Pivot 0, 0
-const int puntos_carretera[64] = {
-	14, 36,
-	42, 40,
-	40, 0,
-	75, 30,
-	88, 4,
-	94, 39,
-	111, 36,
-	104, 58,
-	107, 62,
-	117, 67,
-	109, 73,
-	110, 85,
-	106, 91,
-	109, 99,
-	103, 104,
-	100, 115,
-	106, 121,
-	103, 125,
-	98, 126,
-	95, 137,
-	83, 147,
-	67, 147,
-	53, 140,
-	46, 132,
-	34, 136,
-	38, 126,
-	23, 123,
-	30, 114,
-	10, 102,
-	29, 90,
-	0, 75,
-	30, 62
-};
-
-class Carretera : public PhysicEntity
-{
-public:
-	Carretera(ModulePhysics* physics, int _x, int _y, Texture2D _texture)
-		: PhysicEntity(physics->CreateChain(_x, _y, puntos_carretera, 64))
-		, texture(_texture)
-	{
-
-	}
-
-	void Update() override
-	{
-		int x, y;
-		body->GetPosition(x, y);
-
-		// Chains have no volume: Contains() is never true for them
-		Color tint = body->Contains(GetMouseX(), GetMouseY()) ? RED : WHITE;
-
-		DrawTextureEx(texture, Vector2{ (float)x, (float)y }, body->GetRotation() * RAD2DEG, 1.0f, tint);
-	}
-
-private:
-	Texture2D texture;
 };
 
 // Pad en el suelo: acelera el coche al pisarlo. Animacion de 5 frames
@@ -859,11 +566,6 @@ update_status ModuleGame::Update()
 	for (PadAceleracion* p : pads)
 	{
 		p->Update();
-	}
-
-	for (Ball* ball : balls)
-	{
-		ball->Update();
 	}
 
 	for (PhysicEntity* entity : entities)
@@ -1226,14 +928,6 @@ void ModuleGame::OnCollision(PhysBody* bodyA, PhysBody* bodyB)
 	// TODO 2: Two balls of the same colour touched: keep them, merge them in Update()
 	// Never create or destroy bodies here: the world is locked
 	// Each contact arrives twice, (A, B) and (B, A): add the pair only once
-	Ball* a = FindBall(bodyA);
-	if (a != NULL)
-	{
-		Ball* b = FindBall(bodyB);
-		if (b != NULL && a->color == b->color && !IsMerging(a) && !IsMerging(b))
-			balls_to_merge.push_back(std::make_pair(a, b));
-		return;
-	}
 
 	App->audio->PlayFx(bonus_fx);
 }
@@ -1245,22 +939,6 @@ void ModuleGame::DestroyEntity(PhysicEntity* entity)
 	delete entity;
 }
 
-void ModuleGame::DestroyBall(Ball* ball)
-{
-	balls.erase(std::find(balls.begin(), balls.end(), ball));
-	App->physics->DestroyBody(ball->body);
-	delete ball;
-}
-
-Ball* ModuleGame::FindBall(PhysBody* pbody)
-{
-	for (Ball* ball : balls)
-	{
-		if (ball->body == pbody)
-			return ball;
-	}
-	return NULL;
-}
 
 // True if the ball is already in a pair to merge
 bool ModuleGame::IsMerging(Ball* ball)
@@ -1284,13 +962,6 @@ void ModuleGame::DestroyAllEntities()
 	coches.clear();
 	coche = nullptr;
 
-	for (Ball* ball : balls)
-	{
-		App->physics->DestroyBody(ball->body);
-		delete ball;
-	}
-	balls.clear();
-
 	bodies_to_destroy.clear();
-	balls_to_merge.clear();
+	
 }
