@@ -15,15 +15,15 @@ Timer temporizador;
 static const float MUSICA_VOLUMEN = 0.2f;
 static Music musicas[2];
 static int musica_actual = 0;
-static bool musica_activa = true;   // L: activar / desactivar
-static bool ver_checkpoints = false; // F1: ver los puntos de control
+static bool musica_activa = true;  
+static bool ver_checkpoints = false; 
 static void DrawCheckpoints(const class Coche* coche);
 
-// Mapa: posicion y tamano en el mundo, en pixeles
+// Mapa
 const float MAP_SCALE = 7.5f;
 const Rectangle MAP_RECT = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * MAP_SCALE, SCREEN_HEIGHT * MAP_SCALE };
 
-// Linea de salida: delante de la parrilla, de borde a borde de la carretera (0..1)
+// Linea de salida
 const float FINISH_X = 0.4575f;
 const float FINISH_TOP = 0.7145f;
 const float FINISH_BOTTOM = 0.7708f;
@@ -31,27 +31,27 @@ const float FINISH_BOTTOM = 0.7708f;
 // Carrera
 const int VUELTAS = 3;
 const int NUM_CPUS = 3;
-const int CUENTA_ATRAS = 3; // segundos
+const int CUENTA_ATRAS = 3; 
 
-const float GRID_FIRST = 130.0f;   // pixeles de la linea al primer coche
-const float GRID_SPACING = 100.0f; // pixeles entre puestos
-const float GRID_SIDE = 110.0f;    // pixeles desde el centro de la carretera
+const float GRID_FIRST = 130.0f;   
+const float GRID_SPACING = 100.0f; 
+const float GRID_SIDE = 110.0f;    
 
-// Punto del centro de la carretera, en pixeles del mundo. Da la vuelta al circuito
+// Punto del centro de la carretera
 static Vector2 PuntoPista(int i)
 {
 	const TrackPoint& p = CENTRO[((i % CENTRO_SIZE) + CENTRO_SIZE) % CENTRO_SIZE];
 	return Vector2{ MAP_RECT.x + p.x * MAP_RECT.width, MAP_RECT.y + p.y * MAP_RECT.height };
 }
 
-// Direccion de la carretera en ese punto, en radianes
+// Direccion de la carretera en ese punto
 static float AnguloPista(int i)
 {
 	Vector2 a = PuntoPista(i - 1), b = PuntoPista(i + 1);
 	return atan2f(b.y - a.y, b.x - a.x);
 }
 
-// Angulo equivalente entre -PI y PI
+// Angulo entre -PI y PI
 static float NormalizarAngulo(float angle)
 {
 	return atan2f(sinf(angle), cosf(angle));
@@ -73,7 +73,7 @@ static void DrawTextCentrado(const char* text, int y, int size, Color color)
 	DrawText(text, (SCREEN_WIDTH - MeasureText(text, size)) / 2, y, size, color);
 }
 
-// Minimapa: zona del mapa que se ve (0..1, solo el circuito) y posicion en pantalla
+// Minimapa
 const Rectangle MINIMAP_AREA = { 0.115f, 0.20f, 0.77f, 0.60f };
 const float MINIMAP_WIDTH = 420.0f;
 const float MINIMAP_MARGIN = 20.0f;
@@ -109,31 +109,28 @@ public:
 	float maxspeed = 20;
 	bool H = false;
 
-	// En la hierba: mas frenado y menos velocidad
+	// Freno en la hierba
 	const float grass_damping = 2.5f;
 	const float grass_max_speed = 15.0f;
 	bool en_hierba = false;
 
-	// Impulso de los pads de aceleracion, en N*s
 	const float boost_impulse = 38.0f;
-
-	// Pad que esta pisando, para que solo empuje una vez
 	const PhysicEntity* pad = nullptr;
 
 	// Carrera
-	bool en_marcha = false;       // false: parado en la parrilla
-	int indice_pista = 0;         // punto de CENTRO mas cercano
-	int recorrido = 0;            // puntos recorridos desde la linea de salida
-	std::vector<double> vueltas;  // segundos de cada vuelta
+	bool en_marcha = false;       
+	int indice_pista = 0;         
+	int recorrido = 0;            
+	std::vector<double> vueltas;  
 
-	// Solo CPU
+	// CPU
 	bool es_cpu = false;
-	float potencia = 0.0f;        // impulso por frame en las rectas
-	float carril = 0.0f;          // pixeles desde el centro de la carretera
+	float potencia = 0.0f;       
+	float carril = 0.0f;         
 	int frames_parado = 0;
 	int recorrido_anterior = 0;
 
-	// Sigue el punto mas cercano de la pista. Solo busca alrededor del anterior: no salta a otro tramo
+
 	void ActualizarRecorrido()
 	{
 		b2Vec2 position = body->body->GetPosition();
@@ -153,14 +150,11 @@ public:
 		recorrido += best;
 	}
 
-	// Empujon en la direccion del pad
 	void Boost(b2Vec2 direction)
 	{
 		body->body->ApplyLinearImpulseToCenter(boost_impulse * direction, true);
 	}
 
-	// Seconds before the ball is destroyed
-	const double lifetime = 10.0;
 
 	// TODO 1: Initial velocity, in m/s
 	// TODO 7: Send the collision filter of its colour
@@ -170,21 +164,6 @@ public:
 	{
 		body->body->SetLinearVelocity(velocity);
 
-	}
-
-	// Heavier balls are bigger
-	// Same material: area grows with mass, so radius grows with sqrt(mass)
-	// 1 kg -> 10 px, 100 kg -> 100 px
-	static int Radius(float mass)
-	{
-		return (int)(10.0f * sqrtf(mass));
-	}
-
-	// mass = density * area, area in m^2
-	static float Density(float mass)
-	{
-		float radius = PIXEL_TO_METERS(Radius(mass));
-		return mass / (b2_pi * radius * radius);
 	}
 
 	void Update() override
@@ -222,7 +201,6 @@ public:
 		if (speed > grass_max_speed) speed -= 0.5f;
 	}
 
-	// Va hacia un punto de la carretera por delante y frena segun la curva que viene
 	void ControlCPU()
 	{
 		b2Vec2 position = body->body->GetPosition();
@@ -236,25 +214,21 @@ public:
 		target.x -= sinf(road) * carril;
 		target.y += cosf(road) * carril;
 
-		// Corrige tambien el derrape: la direccion en la que se mueve de verdad
 		float wanted = atan2f(target.y - position.y * PIXELS_PER_METER, target.x - position.x * PIXELS_PER_METER);
 		float slide = (v > 2.0f) ? NormalizarAngulo(wanted - atan2f(velocity.y, velocity.x)) : 0.0f;
 		float error = NormalizarAngulo(wanted + 0.6f * slide - angle);
 
-		// Como mucho gira igual que el jugador con SHIFT
 		float turn = std::min(std::max(error * 0.3f, -0.11f), 0.11f);
 		body->body->ApplyAngularImpulse(turn, true);
 
 		float curve = fabsf(NormalizarAngulo(AnguloPista(indice_pista + lejos * 2) - AnguloPista(indice_pista + 1)));
 		float impulse = potencia * (1.0f - 0.55f * std::min(curve / 1.2f, 1.0f));
 
-		// Frena si va mas rapido de lo que llegaria con ese impulso
 		bool too_fast = v > 1.2f * impulse / (body->body->GetMass() * PHYSICS_DT);
 		body->body->SetLinearDamping(too_fast ? 2.5f : 1.0f);
 		body->body->SetAngularDamping(10);
 		body->body->ApplyLinearImpulseToCenter(impulse * b2Vec2(cosf(angle), sinf(angle)), true);
 
-		// Atascado: vuelve al centro de la carretera
 		if (recorrido > recorrido_anterior)
 		{
 			recorrido_anterior = recorrido;
@@ -370,14 +344,13 @@ private:
 	Texture2D Coche_Rojo;
 };
 
-// Pad en el suelo: acelera el coche al pisarlo. Animacion de 5 frames
 class PadAceleracion : public PhysicEntity
 {
 public:
 	static const int width = 180;
 	static const int height = 110;
 	static const int frames = 5;
-	const double frame_time = 0.08; // segundos
+	const double frame_time = 0.08; 
 
 	PadAceleracion(ModulePhysics* physics, int _x, int _y, float angle, Texture2D _texture)
 		: PhysicEntity(physics->CreateRectangleSensor(_x, _y, width / 2, height / 2, angle))
@@ -399,7 +372,6 @@ public:
 		DrawTexturePro(texture, source, dest, Vector2{ width / 2.0f, height / 2.0f }, body->GetRotation() * RAD2DEG, WHITE);
 	}
 
-	// Solo una vez cada vez que el coche entra en el pad
 	void Check(Coche* coche)
 	{
 		int x, y;
@@ -446,8 +418,6 @@ bool ModuleGame::Start()
 	fondo = LoadTexture("Assets/pista2_hd.png");
 	SetTextureFilter(fondo, TEXTURE_FILTER_BILINEAR);
 
-	// El minimapa usa la imagen pequena, con mipmaps para que no parpadee al reducirla
-	// Tambien se guarda en memoria para saber donde hay hierba
 	mapa = LoadImage("Assets/pista2.png");
 	minimapa = LoadTextureFromImage(mapa);
 	GenTextureMipmaps(&minimapa);
@@ -456,7 +426,6 @@ bool ModuleGame::Start()
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 	ph = App->audio->LoadFx("Assets/bonus.wav");
 
-	// Musica de fondo
 	musicas[0] = LoadMusicStream("Assets/fzero.mp3");
 	musicas[1] = LoadMusicStream("Assets/corneria.mp3");
 	for (Music& m : musicas)
@@ -535,19 +504,18 @@ bool ModuleGame::CleanUp()
 // Update: draw background
 update_status ModuleGame::Update()
 {
-	// Musica: hay que alimentar el stream cada frame. M cambia de pista y la nueva empieza desde 0
+
 	UpdateMusicStream(musicas[musica_actual]);
 	if (IsKeyPressed(KEY_M))
 	{
-		StopMusicStream(musicas[musica_actual]); // para y rebobina
+		StopMusicStream(musicas[musica_actual]); 
 		musica_actual = 1 - musica_actual;
 		SetMusicVolume(musicas[musica_actual], MUSICA_VOLUMEN);
-		PlayMusicStream(musicas[musica_actual]); // empieza desde el principio
+		PlayMusicStream(musicas[musica_actual]); 
 		if (!musica_activa)
-			PauseMusicStream(musicas[musica_actual]); // sigue silenciada hasta pulsar L
+			PauseMusicStream(musicas[musica_actual]);
 	}
 
-	// L: silencia / reactiva la musica (continua por donde iba)
 	if (IsKeyPressed(KEY_L))
 	{
 		musica_activa = !musica_activa;
@@ -555,25 +523,9 @@ update_status ModuleGame::Update()
 		else PauseMusicStream(musicas[musica_actual]);
 	}
 
-	// F1: muestra / oculta los checkpoints
 	if (IsKeyPressed(KEY_F1))
 		ver_checkpoints = !ver_checkpoints;
 
-	// Destroy the bodies that touched the sensor
-	for (PhysBody* body : bodies_to_destroy)
-	{
-		for (PhysicEntity* entity : entities)
-		{
-			if (entity->body == body)
-			{
-				DestroyEntity(entity);
-				break;
-			}
-		}
-	}
-	bodies_to_destroy.clear();
-
-	// TODO 3: Merge the balls that touched: destroy both, create one with the sum of the masses
 
 	if (IsKeyPressed(KEY_BACKSPACE))
 	{
@@ -606,7 +558,6 @@ update_status ModuleGame::Update()
 
 	BeginMode2D(camera);
 
-	// Fondo: se dibuja primero
 	Rectangle origen = { 0.0f, 0.0f, (float)fondo.width, (float)fondo.height };
 	DrawTexturePro(fondo, origen, MAP_RECT, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
 
@@ -662,7 +613,6 @@ update_status ModuleGame::Update()
 	return UPDATE_CONTINUE;
 }
 
-// Debug (F1): puntos de control del circuito (los de CENTRO que usan los coches para contar la vuelta)
 static void DrawCheckpoints(const Coche* coche)
 {
 	int actual = (coche != nullptr) ? coche->indice_pista : -1;
@@ -683,7 +633,6 @@ static void DrawCheckpoints(const Coche* coche)
 	}
 }
 
-// Linea de salida a cuadros blancos y negros
 void ModuleGame::DrawFinishLine()
 {
 	const int rows = 12;
@@ -702,10 +651,9 @@ void ModuleGame::DrawFinishLine()
 	}
 }
 
-// True si alguna esquina del coche esta sobre un pixel verde del mapa
 bool ModuleGame::TocaHierba(PhysBody* pbody) const
 {
-	const b2Vec2 corners[4] = { { 28, 18 }, { 28, -18 }, { -28, 18 }, { -28, -18 } }; // pixeles, desde el centro
+	const b2Vec2 corners[4] = { { 28, 18 }, { 28, -18 }, { -28, 18 }, { -28, -18 } };
 
 	for (const b2Vec2& corner : corners)
 	{
@@ -713,7 +661,6 @@ bool ModuleGame::TocaHierba(PhysBody* pbody) const
 		int x = (int)((p.x * PIXELS_PER_METER - MAP_RECT.x) / MAP_RECT.width * mapa.width);
 		int y = (int)((p.y * PIXELS_PER_METER - MAP_RECT.y) / MAP_RECT.height * mapa.height);
 
-		// Fuera del mapa tambien frena
 		if (x < 0 || y < 0 || x >= mapa.width || y >= mapa.height)
 			return true;
 
@@ -724,10 +671,9 @@ bool ModuleGame::TocaHierba(PhysBody* pbody) const
 	return false;
 }
 
-// Minimapa arriba a la derecha: el circuito y el coche. En coordenadas de pantalla
+
 void ModuleGame::DrawMinimap()
 {
-	// Misma proporcion que la zona del mapa que muestra
 	float height = MINIMAP_WIDTH * (MINIMAP_AREA.height * MAP_RECT.height) / (MINIMAP_AREA.width * MAP_RECT.width);
 	Rectangle dest = { SCREEN_WIDTH - MINIMAP_WIDTH - MINIMAP_MARGIN, MINIMAP_MARGIN, MINIMAP_WIDTH, height };
 	Rectangle source = { MINIMAP_AREA.x * minimapa.width, MINIMAP_AREA.y * minimapa.height, MINIMAP_AREA.width * minimapa.width, MINIMAP_AREA.height * minimapa.height };
@@ -735,26 +681,21 @@ void ModuleGame::DrawMinimap()
 	DrawRectangleRec(Rectangle{ dest.x - 4.0f, dest.y - 4.0f, dest.width + 8.0f, dest.height + 8.0f }, BLACK);
 	DrawTexturePro(minimapa, source, dest, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
 
-	// Linea de salida
 	float line_x = dest.x + (FINISH_X - MINIMAP_AREA.x) / MINIMAP_AREA.width * dest.width;
 	float line_top = dest.y + (FINISH_TOP - MINIMAP_AREA.y) / MINIMAP_AREA.height * dest.height;
 	float line_bottom = dest.y + (FINISH_BOTTOM - MINIMAP_AREA.y) / MINIMAP_AREA.height * dest.height;
 	DrawRectangleRec(Rectangle{ line_x - 1.5f, line_top, 3.0f, line_bottom - line_top }, WHITE);
 
-	// El jugador se dibuja el ultimo, encima de las CPUs
 	for (Coche* c : coches)
 	{
-		// Mundo -> mapa (0..1) -> zona del minimapa (0..1)
 		int x, y;
 		c->body->GetPosition(x, y);
 		float u = ((x - MAP_RECT.x) / MAP_RECT.width - MINIMAP_AREA.x) / MINIMAP_AREA.width;
 		float v = ((y - MAP_RECT.y) / MAP_RECT.height - MINIMAP_AREA.y) / MINIMAP_AREA.height;
 
-		// Si el coche se sale de la zona, se queda en el borde
 		u = std::min(std::max(u, 0.03f), 0.97f);
 		v = std::min(std::max(v, 0.06f), 0.94f);
 
-		// Mucho mas grande que a escala real: si no, no se veria
 		Texture2D texture = c->GetTexture();
 		Rectangle car_source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
 		Rectangle car_dest = { dest.x + u * dest.width, dest.y + v * dest.height, 25.0f, 16.0f };
@@ -762,7 +703,6 @@ void ModuleGame::DrawMinimap()
 	}
 }
 
-// Crea los coches en la parrilla y empieza la cuenta atras. Tambien sirve para volver a empezar
 void ModuleGame::EmpezarCarrera()
 {
 	DestroyAllEntities();
@@ -770,7 +710,6 @@ void ModuleGame::EmpezarCarrera()
 	const float potencias[NUM_CPUS] = { 0.74f, 0.67f, 0.60f };
 	const float carriles[NUM_CPUS] = { -60.0f, 70.0f, 0.0f };
 
-	// Las CPUs usan las skins que no lleva el jugador
 	int skin_cpu = 0;
 
 	for (int i = 0; i <= NUM_CPUS; ++i)
@@ -790,7 +729,6 @@ void ModuleGame::EmpezarCarrera()
 			skin_cpu++;
 		}
 
-		// Detras de la linea: recorrido negativo hasta cruzarla
 		while (PuntoPista(c->recorrido).x > p.x)
 			c->recorrido--;
 		c->indice_pista = c->recorrido + CENTRO_SIZE;
@@ -832,7 +770,6 @@ void ModuleGame::UpdateCarrera()
 
 		c->ActualizarRecorrido();
 
-		// Vuelta completa: guarda lo que ha tardado
 		int hechas = (int)c->vueltas.size();
 		if (hechas < VUELTAS && c->recorrido >= CENTRO_SIZE * (hechas + 1))
 		{
@@ -852,7 +789,6 @@ void ModuleGame::UpdateCarrera()
 	}
 }
 
-// Puesto del jugador: 1 si nadie ha recorrido mas que el
 int ModuleGame::Posicion() const
 {
 	int position = 1;
@@ -864,7 +800,6 @@ int ModuleGame::Posicion() const
 	return position;
 }
 
-// Vuelta, posicion y semaforo. En coordenadas de pantalla
 void ModuleGame::DrawCarrera()
 {
 	if (coche == nullptr)
@@ -875,17 +810,16 @@ void ModuleGame::DrawCarrera()
 
 	double time = (estado == SEMAFORO) ? cuenta_atras.ReadSec() : CUENTA_ATRAS + temporizador.ReadSec();
 
-	// El verde se ve un segundo y el semaforo desaparece
 	if (time >= CUENTA_ATRAS + 1.0)
 		return;
 
-	int numero = CUENTA_ATRAS - (int)time; // 3, 2, 1 y 0 en verde
+	int numero = CUENTA_ATRAS - (int)time; 
 
 	const int x = SCREEN_WIDTH / 2;
 	const int y = 60;
 	DrawRectangleRounded(Rectangle{ x - 190.0f, (float)y, 380.0f, 130.0f }, 0.3f, 8, BLACK);
 
-	// 3: una luz roja, 2: dos, 1: las tres. Verde: todas
+
 	for (int i = 0; i < 3; ++i)
 	{
 		Color light = Color{ 50, 50, 50, 255 };
@@ -916,7 +850,6 @@ update_status ModuleGame::UpdateResultados()
 	DrawTextCentrado(TextFormat("Vuelta mas rapida:  %s", TextoTiempo(best)), 550, 40, WHITE);
 	DrawTextCentrado(TextFormat("Total:  %s", TextoTiempo(total)), 610, 40, WHITE);
 
-	// Menu: flechas o W/S y ENTER, o el raton. Izquierda y derecha cambian de coche
 	const int NUM_OPCIONES = 3;
 	if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) opcion = (opcion + 1) % NUM_OPCIONES;
 	if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) opcion = (opcion + NUM_OPCIONES - 1) % NUM_OPCIONES;
@@ -941,7 +874,6 @@ update_status ModuleGame::UpdateResultados()
 			if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 			{
 				opcion = i;
-				// En el selector, la mitad izquierda va hacia atras
 				if (i == OPCION_COCHE && mouse.x < SCREEN_WIDTH / 2) cambio = -1;
 				else accept = true;
 			}
@@ -970,7 +902,6 @@ update_status ModuleGame::UpdateResultados()
 	return UPDATE_CONTINUE;
 }
 
-// Parrilla de salida: una marca blanca delante de cada puesto
 void ModuleGame::DrawParrilla()
 {
 	for (int i = 0; i <= NUM_CPUS; ++i)
@@ -1012,17 +943,6 @@ void ModuleGame::DestroyEntity(PhysicEntity* entity)
 	delete entity;
 }
 
-
-// True if the ball is already in a pair to merge
-bool ModuleGame::IsMerging(Ball* ball)
-{
-	for (const std::pair<Ball*, Ball*>& pair : balls_to_merge)
-	{
-		if (pair.first == ball || pair.second == ball)
-			return true;
-	}
-	return false;
-}
 
 void ModuleGame::DestroyAllEntities()
 {
