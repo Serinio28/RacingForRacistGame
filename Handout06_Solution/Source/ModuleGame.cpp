@@ -11,8 +11,16 @@
 
 Timer temporizador;
 
+
+static const float MUSICA_VOLUMEN = 0.2f;
+static Music musicas[2];
+static int musica_actual = 0;
+static bool musica_activa = true;   // L: activar / desactivar
+static bool ver_checkpoints = false; // F1: ver los puntos de control
+static void DrawCheckpoints(const class Coche* coche);
+
 // Mapa: posicion y tamano en el mundo, en pixeles
-const float MAP_SCALE = 7.5f; // veces el tamano de la pantalla
+const float MAP_SCALE = 7.5f;
 const Rectangle MAP_RECT = { -(float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT, SCREEN_WIDTH * MAP_SCALE, SCREEN_HEIGHT * MAP_SCALE };
 
 // Linea de salida: delante de la parrilla, de borde a borde de la carretera (0..1)
@@ -25,7 +33,6 @@ const int VUELTAS = 3;
 const int NUM_CPUS = 3;
 const int CUENTA_ATRAS = 3; // segundos
 
-// Parrilla: la pole es el puesto 0. El jugador sale el ultimo
 const float GRID_FIRST = 130.0f;   // pixeles de la linea al primer coche
 const float GRID_SPACING = 100.0f; // pixeles entre puestos
 const float GRID_SIDE = 110.0f;    // pixeles desde el centro de la carretera
@@ -202,7 +209,7 @@ public:
 
 		Rectangle source = { 0.0f, 0.0f, (float)Coche_Rojo.width, (float)Coche_Rojo.height };
 		Rectangle dest = { (float)x, (float)y, 2 * (float)Coche_Rojo.width, 2 * (float)Coche_Rojo.height };
-		Vector2 origin = { 2*(float)Coche_Rojo.width / 2.0f, 2*(float)Coche_Rojo.height / 2.0f };
+		Vector2 origin = { 2 * (float)Coche_Rojo.width / 2.0f, 2 * (float)Coche_Rojo.height / 2.0f };
 		DrawTexturePro(Coche_Rojo, source, dest, origin, body->GetRotation() * RAD2DEG, WHITE);
 	}
 
@@ -271,22 +278,22 @@ public:
 
 		body->body->ApplyForceToCenter(speed * direction, true);
 		body->body->SetAngularDamping(10);
-		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(3), (speed>0) ? speed-=0.2 : speed = 0;
+		if (IsKeyDown(KEY_SPACE)) body->body->SetLinearDamping(3), (speed > 0) ? speed -= 0.2 : speed = 0;
 		else if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->SetLinearDamping(2);
 		else body->body->SetLinearDamping(1);
-	
-		if (IsKeyPressed(KEY_E) && maxspeed <= 40 && speed >= maxspeed-5) maxspeed+=20, (maxspeed == 10) ? maxspeed = 20 : maxspeed += 0;
-		if (IsKeyPressed(KEY_Q) && maxspeed >= 20 && speed <= maxspeed-15) maxspeed -= 20, (maxspeed == 0) ? maxspeed = -10 : maxspeed += 0;
+
+		if (IsKeyPressed(KEY_E) && maxspeed <= 40 && speed >= maxspeed - 5) maxspeed += 20, (maxspeed == 10) ? maxspeed = 20 : maxspeed += 0;
+		if (IsKeyPressed(KEY_Q) && maxspeed >= 20 && speed <= maxspeed - 15) maxspeed -= 20, (maxspeed == 0) ? maxspeed = -10 : maxspeed += 0;
 
 		if (IsKeyDown(KEY_W)) {
 			if (maxspeed < 0) {
 				if (speed > maxspeed) speed -= 0.1;
 			}
-			else if (speed < maxspeed) (speed>=maxspeed-25) ? speed += 0.3 : speed += 0.05;
+			else if (speed < maxspeed) (speed >= maxspeed - 25) ? speed += 0.3 : speed += 0.05;
 			else speed -= 0.1;
 		}
 		else if (speed != 0) (speed < 0) ? speed += 0.1 : speed -= 0.2;
-		
+
 		if (IsKeyDown(KEY_D)) {
 			body->body->ApplyAngularImpulse(0.04, true);
 			if (IsKeyDown(KEY_LEFT_SHIFT)) body->body->ApplyAngularImpulse(0.07, true);
@@ -306,19 +313,19 @@ public:
 		int x, y;
 		body->GetPosition(x, y);
 		if (H) {
-			DrawText(TextFormat("Speed: %.2f", speed), x - 800, y +260, 20, WHITE);
+			DrawText(TextFormat("Speed: %.2f", speed), x - 800, y + 260, 20, WHITE);
 			DrawText(TextFormat("Max Speed: %.2f", maxspeed), x - 800, y + 240, 20, WHITE);
 		}
-		DrawText(TextFormat("Tiempo: %.2f", en_marcha ? temporizador.ReadSec() : 0.0), x - 950, y-500, 20, WHITE);
+		DrawText(TextFormat("Tiempo: %.2f", en_marcha ? temporizador.ReadSec() : 0.0), x - 950, y - 500, 20, WHITE);
 		//________________________________________________________________________________________________________________________________________________DRAW
-		DrawCircle(x-700,y+500,200,BLACK);
-		DrawCircle(x-700,y+500,190,DARKGRAY);
+		DrawCircle(x - 700, y + 500, 200, BLACK);
+		DrawCircle(x - 700, y + 500, 190, DARKGRAY);
 		DrawRectanglePro({ (float)x - 880, (float)y + 500, 20,10 }, { 0,0 }, { 0 }, WHITE);
-		DrawRectanglePro({ (float)x - 700 -180 * cosf(60*DEG2RAD), (float)y + 500 - 180*sinf(60*DEG2RAD), 20,10}, {0,0}, {60}, WHITE);
+		DrawRectanglePro({ (float)x - 700 - 180 * cosf(60 * DEG2RAD), (float)y + 500 - 180 * sinf(60 * DEG2RAD), 20,10 }, { 0,0 }, { 60 }, WHITE);
 		DrawRectanglePro({ (float)x - 700 - 180 * cosf(125 * DEG2RAD), (float)y + 500 - 180 * sinf(125 * DEG2RAD), 20,10 }, { 0,0 }, { 125 }, WHITE);
 		DrawRectanglePro({ (float)x - 540, (float)y + 500, 20,10 }, { 0,0 }, { 0 }, WHITE);
-		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, {175 + 0.052f * 170 * std::min(body->body->GetLinearVelocity().Length(), 22.0f) }, RED);
-		
+		DrawRectanglePro({ (float)x - 700, (float)y + 500, 150, 5 }, { 0,0 }, { 175 + 0.052f * 170 * std::min(body->body->GetLinearVelocity().Length(), 22.0f) }, RED);
+
 		DrawRectangle(x + 600, y + 300, 350, 250, BLACK);
 		DrawRectangle(x + 610, y + 310, 330, 220, DARKGRAY);
 		DrawRectangle(x + 650, y + 400, 250, 10, BLACK);
@@ -351,7 +358,7 @@ public:
 
 
 
-		if (IsKeyPressed(KEY_F11)) ToggleFullscreen(),SetWindowPosition(0,0);
+		if (IsKeyPressed(KEY_F11)) ToggleFullscreen(), SetWindowPosition(0, 0);
 	}
 
 public:
@@ -449,6 +456,18 @@ bool ModuleGame::Start()
 	bonus_fx = App->audio->LoadFx("Assets/bonus.wav");
 	ph = App->audio->LoadFx("Assets/bonus.wav");
 
+	// Musica de fondo
+	musicas[0] = LoadMusicStream("Assets/fzero.mp3");
+	musicas[1] = LoadMusicStream("Assets/corneria.mp3");
+	for (Music& m : musicas)
+	{
+		m.looping = true;
+		SetMusicVolume(m, MUSICA_VOLUMEN);
+	}
+	musica_actual = 0;
+	musica_activa = true;
+	PlayMusicStream(musicas[musica_actual]);
+
 	spawn_timer.Start();
 	const char* files[NUM_SKINS] = { "rojo", "azul", "verde", "naranja", "rosa", "gris", "italia" };
 	for (int i = 0; i < NUM_SKINS; ++i)
@@ -469,7 +488,7 @@ bool ModuleGame::Start()
 
 	EmpezarCarrera();
 
-	
+
 
 	return ret;
 }
@@ -478,6 +497,12 @@ bool ModuleGame::Start()
 bool ModuleGame::CleanUp()
 {
 	LOG("Unloading Intro scene");
+
+	for (Music& m : musicas)
+	{
+		StopMusicStream(m);
+		UnloadMusicStream(m);
+	}
 
 	DestroyAllEntities();
 
@@ -510,6 +535,30 @@ bool ModuleGame::CleanUp()
 // Update: draw background
 update_status ModuleGame::Update()
 {
+	// Musica: hay que alimentar el stream cada frame. M cambia de pista y la nueva empieza desde 0
+	UpdateMusicStream(musicas[musica_actual]);
+	if (IsKeyPressed(KEY_M))
+	{
+		StopMusicStream(musicas[musica_actual]); // para y rebobina
+		musica_actual = 1 - musica_actual;
+		SetMusicVolume(musicas[musica_actual], MUSICA_VOLUMEN);
+		PlayMusicStream(musicas[musica_actual]); // empieza desde el principio
+		if (!musica_activa)
+			PauseMusicStream(musicas[musica_actual]); // sigue silenciada hasta pulsar L
+	}
+
+	// L: silencia / reactiva la musica (continua por donde iba)
+	if (IsKeyPressed(KEY_L))
+	{
+		musica_activa = !musica_activa;
+		if (musica_activa) ResumeMusicStream(musicas[musica_actual]);
+		else PauseMusicStream(musicas[musica_actual]);
+	}
+
+	// F1: muestra / oculta los checkpoints
+	if (IsKeyPressed(KEY_F1))
+		ver_checkpoints = !ver_checkpoints;
+
 	// Destroy the bodies that touched the sensor
 	for (PhysBody* body : bodies_to_destroy)
 	{
@@ -563,6 +612,8 @@ update_status ModuleGame::Update()
 
 	DrawFinishLine();
 	DrawParrilla();
+	if (ver_checkpoints)
+		DrawCheckpoints(coche);
 
 	for (PadAceleracion* p : pads)
 	{
@@ -609,6 +660,27 @@ update_status ModuleGame::Update()
 	DrawText(TextFormat("Static (S): %.1f   Dynamic (D): %.1f", App->physics->static_friction, App->physics->dynamic_friction), 10, SCREEN_HEIGHT - 30, 20, BLACK);
 
 	return UPDATE_CONTINUE;
+}
+
+// Debug (F1): puntos de control del circuito (los de CENTRO que usan los coches para contar la vuelta)
+static void DrawCheckpoints(const Coche* coche)
+{
+	int actual = (coche != nullptr) ? coche->indice_pista : -1;
+
+	for (int i = 0; i < CENTRO_SIZE; ++i)
+	{
+		Vector2 a = PuntoPista(i);
+		Vector2 b = PuntoPista(i + 1);
+		DrawLineEx(a, b, 3.0f, Color{ 0, 200, 255, 120 });
+
+		bool es_salida = (i == 0);
+		bool es_actual = (i == actual);
+		Color color = es_salida ? GREEN : (es_actual ? YELLOW : SKYBLUE);
+		DrawCircleV(a, (es_salida || es_actual) ? 14.0f : 6.0f, color);
+
+		if (es_salida || es_actual || i % 10 == 0)
+			DrawText(TextFormat("%d", i), (int)a.x + 10, (int)a.y - 24, 20, WHITE);
+	}
 }
 
 // Linea de salida a cuadros blancos y negros
@@ -964,5 +1036,5 @@ void ModuleGame::DestroyAllEntities()
 	coche = nullptr;
 
 	bodies_to_destroy.clear();
-	
+
 }

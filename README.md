@@ -24,6 +24,8 @@ Controls:
 |A&D| Girar a la dreta y la esquerra     |
 |Shift| Derrapatge (Terrassa Drift)      |
 |Q&E| Canvi de marxa                     |
-|F1| Hitboxes                            |
+|F1| Hitboxes y visualizar checkpoints   |
 |H| Mostrar velocitat y velocitat maxima |
+|M| Cambiar musica                       |
+|L| Silenciar musica                     |
 |-------------------|--------------------|
