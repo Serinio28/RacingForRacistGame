@@ -38,7 +38,6 @@ bool ModuleWindow::Init()
 
     SetConfigFlags(flags);
 	InitWindow(width, height, TITLE);
-	SetTargetFPS(MAX_FPS);
 
 	return ret;
 }

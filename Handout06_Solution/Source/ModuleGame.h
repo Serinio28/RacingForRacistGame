@@ -14,23 +14,7 @@ class PhysBody;
 class PhysicEntity;
 class Ball;
 class Coche;
-class PadAceleracion;
 
-
-enum EstadoCarrera
-{
-	SEMAFORO,
-	CARRERA,
-	RESULTADOS
-};
-
-// Menu de la pantalla final
-enum OpcionMenu
-{
-	OPCION_EMPEZAR,
-	OPCION_COCHE,
-	OPCION_SALIR
-};
 
 class ModuleGame : public Module
 {
@@ -51,17 +35,6 @@ public:
 	Ball* FindBall(PhysBody* pbody);
 	bool IsMerging(Ball* ball);
 	void DestroyAllEntities();
-	void DrawMinimap();
-	void DrawFinishLine();
-	void DrawParrilla();
-
-	// Carrera
-	void EmpezarCarrera();
-	void UpdateCarrera();
-	void DrawCarrera();
-	update_status UpdateResultados();
-	int Posicion() const;
-	bool TocaHierba(PhysBody* pbody) const;
 
 public:
 
@@ -70,12 +43,11 @@ public:
 	Texture2D circle;
 	Texture2D box;
 	Texture2D rick;
+	Texture2D Coche_Rojo;
 	Texture2D carretera;
 	Texture2D fondo;
-	Texture2D minimapa;
-	Texture2D pad;
-	Image mapa; // pista2.png en memoria, para leer sus pixeles
 
+<<<<<<< HEAD
 	Coche* coche = nullptr;     // el jugador
 	std::vector<Coche*> coches; // todos. Los borra entities
 
@@ -90,6 +62,9 @@ public:
 	int opcion = OPCION_EMPEZAR;
 
 	std::vector<PadAceleracion*> pads;
+=======
+	Coche* coche = nullptr;
+>>>>>>> parent of 056523e (cpu, mapa con calidad, ui, pads de aceleracion, llamada discord, todos integrantes, lluviua de ideas, brainstorming, mentalidad millonaria)
 	Camera2D camera = { 0 };
 
 	uint32 bonus_fx;

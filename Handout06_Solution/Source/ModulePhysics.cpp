@@ -270,30 +270,6 @@ PhysBody* ModulePhysics::CreateRectangle(int x, int y, int half_width, int half_
 	return pbody;
 }
 
-PhysBody* ModulePhysics::CreateRectangleSensor(int x, int y, int half_width, int half_height, float angle)
-{
-	PhysBody* pbody = new PhysBody();
-
-	b2BodyDef body;
-	body.position.Set(PIXEL_TO_METERS(x), PIXEL_TO_METERS(y));
-	body.angle = angle;
-	body.userData.pointer = reinterpret_cast<uintptr_t>(pbody);
-
-	b2Body* b = world->CreateBody(&body);
-
-	b2PolygonShape box;
-	box.SetAsBox(PIXEL_TO_METERS(half_width), PIXEL_TO_METERS(half_height));
-
-	b2FixtureDef fixture;
-	fixture.shape = &box;
-	fixture.isSensor = true;
-	b->CreateFixture(&fixture);
-
-	pbody->body = b;
-
-	return pbody;
-}
-
 // size is the number of ints, not vertices
 PhysBody* ModulePhysics::CreateChain(int x, int y, const int* points, int size)
 {
